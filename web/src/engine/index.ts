@@ -1,4 +1,5 @@
-export { forward } from './forward'
+export { forward, knockoutUnits, streamPoints } from './forward'
+export type { ForwardOptions } from './forward'
 export { encode, BOS, UNK } from './tokenizer'
 export { parseWeights } from './weights'
 export type { ModelConfig, ModelWeights, WeightsFile } from './weights'

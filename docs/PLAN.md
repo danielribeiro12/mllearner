@@ -118,12 +118,24 @@ Rules:
 | `final.norm` | layernorm | `block.1.mlp.residual` | T×16 |
 | `unembed.matmul`, `unembed` | matmul, add | `final.norm` | T×V (logits) |
 | `probs` | softmax | `unembed` | T×V |
+| `embed.stream_size`, `block.b.{attn,mlp}.stream_size` | rownorm | the stream at that point | T×1 |
+| `block.b.{attn,mlp}.edit_size` | rownorm | the branch output added to the stream | T×1 |
+| `lens.P.norm` | layernorm | the stream at point P, `final.norm.weight`, `.bias` | T×16 |
+| `lens.P.logits.matmul`, `lens.P.logits` | matmul, add | `lens.P.norm`, `unembed.weight`, `.bias` | T×V |
+| `lens.P.probs` | softmax | `lens.P.logits` | T×V |
+| `U.off` (knockouts only) | ablate (zeros) | the unit's tensor | same |
 
-75 computed events plus 38 parameters per sentence. The residual stream is
+P ∈ `embed`, `block.b.attn`, `block.b.mlp` (the logit lens: what the model would predict if the stream stopped
+there). Knockout units U are `block.b.attn.head.h` (replaces `head.h.out` in the concat), `block.b.attn` /
+`block.b.mlp` (replaces the branch in the residual add) and `block.b.{attn,mlp}.skip` (replaces the stream in the
+residual add); `knockoutUnits()` lists them. Python's `forward(..., knockouts=...)` mirrors it, and two golden
+traces run with knockouts.
+
+104 computed events plus 38 parameters per sentence (more with knockouts). The residual stream is
 `embed.out → block.0.attn.residual → block.0.mlp.residual → block.1.attn.residual → block.1.mlp.residual`.
 
-Planned additions (each one golden-tested when added): `*.norm.{mean,var,centered,normed}` (M3), `block.b.{attn,mlp}.edit`
-(per-token norm of the update, M2), `sample.*` (M3), `grad.*` (M4).
+Planned additions (each one golden-tested when added): `*.norm.{mean,var,centered,normed}` (M3), `grad.*` (M4).
+Sampling is a separate engine function over `probs` (see Decisions).
 
 ## 4. Module graph
 
@@ -296,6 +308,9 @@ Simplest options taken where the brief was open:
 - Test files have their own `tsconfig.test.json` with Node types, so app code can't use Node APIs by accident.
 - Grids default to their own color range. Modules that compare grids pass a shared `maxAbs` (the embed module does).
 - The demo runs the engine in the browser on the golden sentences. It does not replay golden data.
+- Knockouts run live in the browser (zeros replace the unit, no mean ablation); PyTorch checks two of them.
+- The logit lens reuses the trained final LayerNorm and unembedding; it is only recorded when tracing, so training
+  doesn't pay for it.
 
 ## M0 results
 

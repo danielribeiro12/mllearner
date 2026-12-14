@@ -70,6 +70,38 @@ def add(a, a_id, b, b_id, scope, rec):
     return y, rec(scope, "add", [a_id, b_id], y)
 
 
+def row_norm(x, x_id, scope, rec):
+    return rec(scope, "rownorm", [x_id], torch.linalg.vector_norm(x, dim=-1, keepdim=True))
+
+
+def off(unit, x, x_id, knockouts, rec):
+    """A knocked-out unit's tensor is replaced by zeros, recorded as `<unit>.off`."""
+    if unit not in knockouts:
+        return x, x_id
+    z = torch.zeros_like(x)
+    return z, rec(f"{unit}.off", "ablate", [x_id], z)
+
+
+def residual(x, x_id, f, f_id, scope, rec, knockouts):
+    """x + f(x), with the skip (x) or the branch (f) optionally knocked out, plus their sizes."""
+    x, x_id = off(f"{scope}.skip", x, x_id, knockouts, rec)
+    f, f_id = off(scope, f, f_id, knockouts, rec)
+    y, y_id = add(x, x_id, f, f_id, f"{scope}.residual", rec)
+    row_norm(f, f_id, f"{scope}.edit_size", rec)
+    row_norm(y, y_id, f"{scope}.stream_size", rec)
+    return y, y_id
+
+
+def knockout_units(n_layer: int, n_head: int) -> list[str]:
+    """Must match knockoutUnits() in web/src/engine/forward.ts."""
+    units = []
+    for b in range(n_layer):
+        units += [f"block.{b}.attn.head.{h}" for h in range(n_head)]
+        for s in ("attn", "mlp"):
+            units += [f"block.{b}.{s}", f"block.{b}.{s}.skip"]
+    return units
+
+
 class Attention(nn.Module):
     """Pre-LN attention sublayer: x + proj(concat(heads(norm(x))))."""
 
@@ -80,7 +112,7 @@ class Attention(nn.Module):
         self.norm = nn.LayerNorm(d, eps=cfg.ln_eps)
         self.q, self.k, self.v, self.proj = (nn.Linear(d, d) for _ in range(4))
 
-    def forward(self, x, x_id, scope, rec):
+    def forward(self, x, x_id, scope, rec, knockouts):
         cfg = self.cfg
         h, h_id = layer_norm(self.norm, x, x_id, f"{scope}.norm", rec)
         qkv = {name: linear(getattr(self, name), h, h_id, f"{scope}.{name}", rec) for name in "qkv"}
@@ -105,12 +137,13 @@ class Attention(nn.Module):
             weights = torch.softmax(masked, dim=-1)
             w_id = rec(f"{s}.weights", "softmax", [mk_id], weights)
             out = weights @ v
+            out, out_id = off(s, out, rec(f"{s}.out", "matmul", [w_id, v_id], out), knockouts, rec)
             outs.append(out)
-            out_ids.append(rec(f"{s}.out", "matmul", [w_id, v_id], out))
+            out_ids.append(out_id)
         cat = torch.cat(outs, dim=-1)
         cat_id = rec(f"{scope}.concat", "concat", out_ids, cat)
         p, p_id = linear(self.proj, cat, cat_id, f"{scope}.proj", rec)
-        return add(x, x_id, p, p_id, f"{scope}.residual", rec)
+        return residual(x, x_id, p, p_id, scope, rec, knockouts)
 
 
 class MLP(nn.Module):
@@ -122,13 +155,13 @@ class MLP(nn.Module):
         self.up = nn.Linear(cfg.d_model, cfg.d_mlp)
         self.down = nn.Linear(cfg.d_mlp, cfg.d_model)
 
-    def forward(self, x, x_id, scope, rec):
+    def forward(self, x, x_id, scope, rec, knockouts):
         h, h_id = layer_norm(self.norm, x, x_id, f"{scope}.norm", rec)
         u, u_id = linear(self.up, h, h_id, f"{scope}.up", rec)
         g = F.gelu(u, approximate="tanh")
         g_id = rec(f"{scope}.gelu", "gelu", [u_id], g)
         d, d_id = linear(self.down, g, g_id, f"{scope}.down", rec)
-        return add(x, x_id, d, d_id, f"{scope}.residual", rec)
+        return residual(x, x_id, d, d_id, scope, rec, knockouts)
 
 
 class Block(nn.Module):
@@ -137,9 +170,9 @@ class Block(nn.Module):
         self.attn = Attention(cfg)
         self.mlp = MLP(cfg)
 
-    def forward(self, x, x_id, scope, rec):
-        x, x_id = self.attn(x, x_id, f"{scope}.attn", rec)
-        return self.mlp(x, x_id, f"{scope}.mlp", rec)
+    def forward(self, x, x_id, scope, rec, knockouts):
+        x, x_id = self.attn(x, x_id, f"{scope}.attn", rec, knockouts)
+        return self.mlp(x, x_id, f"{scope}.mlp", rec, knockouts)
 
 
 class TinyGPT(nn.Module):
@@ -162,8 +195,10 @@ class TinyGPT(nn.Module):
         if isinstance(m, nn.Linear):
             nn.init.zeros_(m.bias)
 
-    def forward(self, idx, targets=None, rec=no_record):
+    def forward(self, idx, targets=None, rec=no_record, knockouts=frozenset()):
         B, T = idx.shape
+        unknown = set(knockouts) - set(knockout_units(self.cfg.n_layer, self.cfg.n_head))
+        assert not unknown, f"unknown knockouts {unknown}"
         assert T <= self.cfg.block_size, f"sequence of {T} exceeds context {self.cfg.block_size}"
         positions = torch.arange(T, device=idx.device)
         tok = self.embed["tok"](idx)
@@ -171,15 +206,35 @@ class TinyGPT(nn.Module):
         pos = self.embed["pos"](positions).expand(B, T, -1)
         pos_id = rec("embed.pos", "embedding", ["embed.pos.weight"], pos, ids=positions.tolist())
         x, x_id = add(tok, tok_id, pos, pos_id, "embed.out", rec)
+        row_norm(x, x_id, "embed.stream_size", rec)
+        streams = [("embed", x, x_id)]
         for b, block in enumerate(self.block):
-            x, x_id = block(x, x_id, f"block.{b}", rec)
-        x, x_id = layer_norm(self.final["norm"], x, x_id, "final.norm", rec)
-        logits, logits_id = linear(self.unembed, x, x_id, "unembed", rec)
+            x, x_id = block.attn(x, x_id, f"block.{b}.attn", rec, knockouts)
+            streams.append((f"block.{b}.attn", x, x_id))
+            x, x_id = block.mlp(x, x_id, f"block.{b}.mlp", rec, knockouts)
+            streams.append((f"block.{b}.mlp", x, x_id))
+        h, h_id = layer_norm(self.final["norm"], x, x_id, "final.norm", rec)
+        logits, logits_id = linear(self.unembed, h, h_id, "unembed", rec)
         rec("probs", "softmax", [logits_id], torch.softmax(logits, dim=-1))
+        if rec is not no_record:
+            self._logit_lens(streams, rec)
         loss = None
         if targets is not None:
             loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), targets.reshape(-1))
         return logits, loss
+
+    def _logit_lens(self, streams, rec):
+        """What the model would predict if the stream stopped at each point."""
+        for point, x, x_id in streams:
+            s = f"lens.{point}"
+            ln = self.final["norm"]
+            n = F.layer_norm(x, ln.normalized_shape, ln.weight, ln.bias, ln.eps)
+            n_id = rec(f"{s}.norm", "layernorm", [x_id, "final.norm.weight", "final.norm.bias"], n, eps=ln.eps)
+            m = n @ self.unembed.weight.T
+            m_id = rec(f"{s}.logits.matmul", "matmul", [n_id, "unembed.weight"], m)
+            logits = m + self.unembed.bias
+            l_id = rec(f"{s}.logits", "add", [m_id, "unembed.bias"], logits)
+            rec(f"{s}.probs", "softmax", [l_id], torch.softmax(logits, dim=-1))
 
     @torch.no_grad()
     def generate(self, idx, max_new_tokens: int, stop_id: int | None = None, temperature: float = 1.0):

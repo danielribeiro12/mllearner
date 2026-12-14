@@ -26,6 +26,12 @@ SENTENCES = [
     "the cat chased the",
 ]
 
+# Knockout traces: checked by the golden tests but not offered as example sentences.
+KNOCKOUTS = [
+    ("the cat chased the", ["block.1.attn.head.0"]),
+    ("the mouse ate the", ["block.0.mlp", "block.1.attn.skip", "block.0.attn.head.1"]),
+]
+
 
 def to_list(t: torch.Tensor) -> list[float | None]:
     return [None if math.isinf(v) and v < 0 else v for v in t.flatten().tolist()]
@@ -40,23 +46,27 @@ def main() -> None:
         old.unlink()
 
     index = []
-    for n, text in enumerate(SENTENCES):
+    runs = [(text, []) for text in SENTENCES] + KNOCKOUTS
+    for n, (text, knockouts) in enumerate(runs):
         ids = encode(text, vocab)
         rec = Recorder()
         with torch.no_grad():
-            model(torch.tensor([ids]), rec=rec)
+            model(torch.tensor([ids]), rec=rec, knockouts=frozenset(knockouts))
         events = [
             {"id": e["id"], "op": e["op"], "inputs": e["inputs"], "attrs": e["attrs"],
              "shape": list(e["tensor"].shape), "data": to_list(e["tensor"])}
             for e in rec.events
         ]
-        name = f"{n:02d}-{re.sub(r'[^a-z]+', '-', text).strip('-')}.json"
+        slug = re.sub(r'[^a-z]+', '-', text).strip('-') + ("-knockout" if knockouts else "")
+        name = f"{n:02d}-{slug}.json"
         tokens = [vocab[i] for i in ids]
         (out_dir / name).write_text(json.dumps(
-            {"text": text, "ids": ids, "tokens": tokens, "events": events}, separators=(",", ":")))
-        index.append({"file": name, "text": text, "tokens": tokens})
+            {"text": text, "ids": ids, "tokens": tokens, "knockouts": knockouts, "events": events},
+            separators=(",", ":")))
+        if not knockouts:
+            index.append({"file": name, "text": text, "tokens": tokens})
 
-        probs = events[-1]["data"][-len(vocab):]
+        probs = next(e for e in events if e["id"] == "probs")["data"][-len(vocab):]
         top = sorted(range(len(vocab)), key=lambda i: -probs[i])[:4]
         guesses = ", ".join(f"{vocab[i]} {probs[i]:.2f}" for i in top)
         print(f"{name}: {len(events)} events; next after '{tokens[-1]}': {guesses}")

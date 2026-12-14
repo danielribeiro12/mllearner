@@ -131,3 +131,20 @@ export function concatCols(parts: readonly Tensor[]): Tensor {
   })
   return out
 }
+
+/** The length (L2 norm) of each row: [rows, 1]. How big a token's vector, or an edit to it, is. */
+export function rowNorm(x: Tensor): Tensor {
+  const [rows, cols] = dims2(x)
+  const out = tensor([rows, 1])
+  for (let i = 0; i < rows; i++) {
+    let s = 0
+    for (let j = 0; j < cols; j++) s += x.data[i * cols + j] ** 2
+    out.data[i] = Math.sqrt(s)
+  }
+  return out
+}
+
+/** Zeros shaped like x: a knocked-out part contributes nothing. */
+export function zerosLike(x: Tensor): Tensor {
+  return tensor(x.shape)
+}

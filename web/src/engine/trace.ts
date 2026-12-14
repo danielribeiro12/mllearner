@@ -7,7 +7,7 @@ export type AttrValue = number | boolean | string | readonly number[]
 
 export interface TraceEvent {
   id: TensorId
-  /** "param", "embedding", "matmul", "add", "scale", "mask", "softmax", "layernorm", "gelu", "split", "concat" */
+  /** "param", "embedding", "matmul", "add", "scale", "mask", "softmax", "layernorm", "gelu", "split", "concat", "rownorm", "ablate" */
   op: string
   inputs: TensorId[]
   shape: number[]

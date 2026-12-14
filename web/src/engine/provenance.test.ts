@@ -11,7 +11,10 @@ import { displayProvenance, provenance } from './provenance'
 
 const modelDir = fileURLToPath(new URL('../../public/model/', import.meta.url))
 const weights = parseWeights(JSON.parse(readFileSync(`${modelDir}weights.json`, 'utf8')) as WeightsFile)
-const trace = forward(weights, encode('the big dog chased the small', weights.vocab))
+// Knock out one head and one skip so 'ablate' events are covered too.
+const trace = forward(weights, encode('the big dog chased the small', weights.vocab), {
+  knockouts: ['block.0.attn.head.1', 'block.1.mlp.skip'],
+})
 const computed = [...trace.events.values()].filter((e) => e.op !== 'param')
 
 /** A few cells per event: first, last and two in between. */
@@ -47,6 +50,12 @@ describe('provenance', () => {
           break
         case 'mask':
           expect(out === -Infinity || out === v(0)[0]).toBe(true)
+          break
+        case 'ablate':
+          expect(out).toBe(0)
+          break
+        case 'rownorm':
+          expect(Math.sqrt(v(0).reduce((acc, x) => acc + x * x, 0))).toBeCloseTo(out, 4)
           break
         case 'softmax':
         case 'layernorm':

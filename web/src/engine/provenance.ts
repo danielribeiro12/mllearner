@@ -49,9 +49,11 @@ export function provenance(trace: Trace, id: TensorId, index: number): Source[] 
     case 'scale':
     case 'mask':
     case 'gelu':
+    case 'ablate':
       return [{ id: e.inputs[0], indices: [index] }]
     case 'softmax':
-      return [{ id: e.inputs[0], indices: rowIndices(row, n) }]
+    case 'rownorm':
+      return [{ id: e.inputs[0], indices: rowIndices(row, cols(input(0))) }]
     case 'layernorm':
       return [
         { id: e.inputs[0], indices: rowIndices(row, n) },

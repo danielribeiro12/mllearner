@@ -21,6 +21,7 @@ interface GoldenFile {
   text: string
   ids: number[]
   tokens: string[]
+  knockouts?: string[]
   events: GoldenEvent[]
 }
 
@@ -39,7 +40,7 @@ it('has golden files to check', () => {
 describe.each(files)('%s', (file) => {
   const golden = readJson<GoldenFile>(`golden/${file}`)
   const ids = encode(golden.text, weights.vocab)
-  const trace = forward(weights, ids)
+  const trace = forward(weights, ids, { knockouts: golden.knockouts ?? [] })
 
   it('tokenizes like Python', () => {
     expect(ids).toEqual(golden.ids)
