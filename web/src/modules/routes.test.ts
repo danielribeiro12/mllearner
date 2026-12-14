@@ -30,6 +30,15 @@ describe('zoom routes', () => {
     expect(resolve('/block/2/', N)?.scope).toBe('block.1')
   })
 
+  it('resolves op views relative to the view they hang off', () => {
+    expect(resolve('/block/1/attention/op/head.0.scores', N)).toMatchObject({ route: { module: 'op' }, scope: 'block.0.attn.head.0.scores' })
+    expect(resolve('/output/op/unembed.matmul', N)?.scope).toBe('unembed.matmul')
+    expect(resolve(paths.op('/', 'embed.out'), N)?.scope).toBe('embed.out')
+    expect(resolve('/block/9/op/x', N)).toBeNull()
+    expect(resolve('/output/op/a/op/b', N)).toBeNull()
+    expect(breadcrumbs('/block/1/mlp/op/up.matmul', N).map((c) => c.path)).toEqual(['/', '/block/1', '/block/1/mlp', '/block/1/mlp/op/up.matmul'])
+  })
+
   it('builds breadcrumbs from resolvable prefixes', () => {
     expect(breadcrumbs('/block/2/norm/attn', N).map((c) => c.path)).toEqual(['/', '/block/2', '/block/2/norm/attn'])
     expect(breadcrumbs('/', N).map((c) => c.title)).toEqual(['GPT model'])

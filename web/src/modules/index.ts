@@ -4,11 +4,12 @@ import { embedModule } from './embed'
 import { layerNormModule } from './layernorm'
 import { mlpModule } from './mlp'
 import { modelModule } from './model'
+import { opModule } from './op'
 import { outputModule } from './output'
 import { registerModule } from './registry'
 
 /** Every module the app ships. Add new modules here and a route in routes.ts. */
-export const ALL_MODULES = [modelModule, embedModule, blockModule, attentionModule, mlpModule, layerNormModule, outputModule]
+export const ALL_MODULES = [modelModule, embedModule, blockModule, attentionModule, mlpModule, layerNormModule, outputModule, opModule]
 
 ALL_MODULES.forEach(registerModule)
 

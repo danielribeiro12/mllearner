@@ -53,6 +53,17 @@ export const paths = {
   norm: (b: number, which: 'attn' | 'mlp') => `/block/${b + 1}/norm/${which}`,
   finalNorm: '/final-norm',
   output: '/output',
+  /** An op view under the current view; `event` is relative to that view's scope. */
+  op: (viewPath: string, event: string) => `${viewPath.replace(/\/+$/, '')}/op/${event}`,
+}
+
+/** Op views hang off any view: "<view path>/op/<event relative to the view's scope>". */
+const OP_ROUTE: ZoomRoute = {
+  path: '/op/:event',
+  module: 'op',
+  kind: 'op',
+  title: (p) => p.event ?? 'op',
+  scope: () => null,
 }
 
 export interface Resolved {
@@ -64,6 +75,13 @@ export interface Resolved {
 
 export function resolve(pathname: string, nLayer: number): Resolved | null {
   const clean = pathname.replace(/\/+$/, '') || '/'
+  const op = /^(.*)\/op\/([\w.]+)$/.exec(clean)
+  if (op) {
+    const parent = resolve(op[1] || '/', nLayer)
+    if (!parent || parent.route.module === 'op') return null
+    const scope = parent.scope ? `${parent.scope}.${op[2]}` : op[2]
+    return { route: OP_ROUTE, path: clean, title: op[2], scope }
+  }
   for (const route of ROUTES) {
     const match = matchPath(route.path, clean)
     if (!match) continue

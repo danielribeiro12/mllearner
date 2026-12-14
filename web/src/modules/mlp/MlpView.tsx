@@ -4,6 +4,7 @@ import { Tex } from '../../components/Tex'
 import { TokenChip } from '../../components/TokenChip'
 import { useViewStore } from '../../store/viewStore'
 import { Eq, Section, Sym } from '../shared/Eq'
+import { OpLink } from '../shared/OpLink'
 import { useSelectedToken } from '../shared/useSelectedToken'
 import type { VizProps } from '../types'
 import { GeluScatter } from './GeluScatter'
@@ -57,19 +58,19 @@ export function MlpView({ trace, scope }: VizProps) {
 
       <Section n={3} step="all" title="All tokens at once, as matrices" intro="In practice every token goes through together: each row below is one token.">
         <Eq>
-          <TensorGrid label="Normalized input" data={norm.data} shape={norm.shape} rowTokens={trace.tokens} highlightRows={new Set([t])} cellSize={10} />
-          <Sym>×</Sym>
-          <TensorGrid label={<Tex>{'W_{up}'}</Tex>} data={ev('up.weight').data} shape={ev('up.weight').shape} cellSize={5} />
+          <TensorGrid label="Normalized input" traceId={norm.id} data={norm.data} shape={norm.shape} rowTokens={trace.tokens} highlightRows={new Set([t])} cellSize={10} />
+          <OpLink event="up.matmul">×</OpLink>
+          <TensorGrid label={<Tex>{'W_{up}'}</Tex>} traceId={ev('up.weight').id} data={ev('up.weight').data} shape={ev('up.weight').shape} cellSize={5} />
           <Sym note="+ bias">=</Sym>
-          <TensorGrid label="Hidden" data={up.data} shape={up.shape} highlightRows={new Set([t])} cellSize={6} />
+          <TensorGrid label="Hidden" traceId={up.id} data={up.data} shape={up.shape} highlightRows={new Set([t])} cellSize={6} />
         </Eq>
         <Eq>
-          <Sym note="GELU">→</Sym>
-          <TensorGrid label="After GELU" data={gelu.data} shape={gelu.shape} rowTokens={trace.tokens} highlightRows={new Set([t])} cellSize={6} />
-          <Sym>×</Sym>
-          <TensorGrid label={<Tex>{'W_{down}'}</Tex>} data={ev('down.weight').data} shape={ev('down.weight').shape} cellSize={5} />
+          <OpLink event="gelu" note="GELU">→</OpLink>
+          <TensorGrid label="After GELU" traceId={gelu.id} data={gelu.data} shape={gelu.shape} rowTokens={trace.tokens} highlightRows={new Set([t])} cellSize={6} />
+          <OpLink event="down.matmul">×</OpLink>
+          <TensorGrid label={<Tex>{'W_{down}'}</Tex>} traceId={ev('down.weight').id} data={ev('down.weight').data} shape={ev('down.weight').shape} cellSize={5} />
           <Sym note="+ bias">=</Sym>
-          <TensorGrid label="Output" data={down.data} shape={down.shape} highlightRows={new Set([t])} cellSize={10} />
+          <TensorGrid label="Output" traceId={down.id} data={down.data} shape={down.shape} highlightRows={new Set([t])} cellSize={10} />
         </Eq>
       </Section>
     </>

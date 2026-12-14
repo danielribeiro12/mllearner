@@ -2,9 +2,11 @@ import { useEffect, useMemo } from 'react'
 import { useLocation } from 'react-router'
 import { KIND_COLORS } from '../components/colors'
 import { TokenChip } from '../components/TokenChip'
+import { TraceContext } from '../components/traceContext'
 import { encode, forward } from '../engine'
 import { getModule, ModuleHost } from '../modules'
 import { breadcrumbs, resolve } from '../modules/routes'
+import { opTitle } from '../modules/op/opInfo'
 import { useZoomTo } from '../modules/zoom/useZoomTo'
 import { ZoomStage } from '../modules/zoom/ZoomStage'
 import { useModelStore } from '../store/modelStore'
@@ -32,70 +34,75 @@ export function Shell() {
   if (!trace || !weights) return <p className="page">Loading the model…</p>
 
   const nLayer = weights.config.n_layer
-  const here = resolve(pathname, nLayer)
+  const resolved = resolve(pathname, nLayer)
+  // An op view needs a real, computed event at its scope.
+  const opEvent = resolved?.route.module === 'op' ? trace.events.get(resolved.scope) : undefined
+  const here = resolved?.route.module === 'op' && (!opEvent || opEvent.op === 'param') ? null : resolved
   const crumbs = breadcrumbs(pathname, nLayer)
   const focus = selectedToken ?? trace.tokens.length - 1
 
   return (
-    <div className="page">
-      <header className="app-header">
-        <div className="brand-row">
-          <span className="brand">LLM Zoom</span>
-          <nav aria-label="Zoom path" className="crumbs">
-            {crumbs.map((c, i) =>
-              i === crumbs.length - 1 ? (
-                <span key={c.path} aria-current="page" className="crumb current" style={{ color: KIND_COLORS[c.route.kind].ink }}>
-                  {c.title}
-                </span>
-              ) : (
-                <span key={c.path} className="crumb">
-                  <a
-                    href={c.path}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      zoomTo(c.path)
-                    }}
-                  >
+    <TraceContext.Provider value={trace}>
+      <div className="page">
+        <header className="app-header">
+          <div className="brand-row">
+            <span className="brand">LLM Zoom</span>
+            <nav aria-label="Zoom path" className="crumbs">
+              {crumbs.map((c, i) =>
+                i === crumbs.length - 1 ? (
+                  <span key={c.path} aria-current="page" className="crumb current" style={{ color: KIND_COLORS[c.route.kind].ink }}>
                     {c.title}
-                  </a>
-                  <span className="crumb-sep" aria-hidden>›</span>
-                </span>
-              ),
-            )}
-          </nav>
-        </div>
-        <div className="input-row">
-          <label>
-            Sentence{' '}
-            <select value={sentenceIndex} onChange={(e) => setSentenceIndex(Number(e.target.value))}>
-              {sentences.map((s, i) => (
-                <option key={s.text} value={i}>
-                  {s.text}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="token-row" role="group" aria-label="Tokens; click one to focus on it">
-            {trace.tokens.map((t, i) => (
-              <TokenChip key={i} token={t} position={i} selected={i === focus} onClick={() => setSelectedToken(i)} />
-            ))}
+                  </span>
+                ) : (
+                  <span key={c.path} className="crumb">
+                    <a
+                      href={c.path}
+                      onClick={(e) => {
+                        e.preventDefault()
+                        zoomTo(c.path)
+                      }}
+                    >
+                      {c.title}
+                    </a>
+                    <span className="crumb-sep" aria-hidden>›</span>
+                  </span>
+                ),
+              )}
+            </nav>
           </div>
-        </div>
-      </header>
+          <div className="input-row">
+            <label>
+              Sentence{' '}
+              <select value={sentenceIndex} onChange={(e) => setSentenceIndex(Number(e.target.value))}>
+                {sentences.map((s, i) => (
+                  <option key={s.text} value={i}>
+                    {s.text}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="token-row" role="group" aria-label="Tokens; click one to focus on it">
+              {trace.tokens.map((t, i) => (
+                <TokenChip key={i} token={t} position={i} selected={i === focus} onClick={() => setSelectedToken(i)} />
+              ))}
+            </div>
+          </div>
+        </header>
 
-      {here ? (
-        <ZoomStage key={pathname}>
-          <h1 className="view-title">{here.title}</h1>
-          <ModuleHost module={getModule(here.route.module)} trace={trace} scope={here.scope} />
-        </ZoomStage>
-      ) : (
-        <p>
-          Nothing at this zoom level.{' '}
-          <a href="/" onClick={(e) => (e.preventDefault(), zoomTo('/'))}>
-            Back to the model
-          </a>
-        </p>
-      )}
-    </div>
+        {here ? (
+          <ZoomStage key={pathname}>
+            <h1 className="view-title">{opEvent ? `${opTitle(opEvent)}: ${here.title}` : here.title}</h1>
+            <ModuleHost module={getModule(here.route.module)} trace={trace} scope={here.scope} />
+          </ZoomStage>
+        ) : (
+          <p>
+            Nothing at this zoom level.{' '}
+            <a href="/" onClick={(e) => (e.preventDefault(), zoomTo('/'))}>
+              Back to the model
+            </a>
+          </p>
+        )}
+      </div>
+    </TraceContext.Provider>
   )
 }

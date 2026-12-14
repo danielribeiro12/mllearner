@@ -5,6 +5,7 @@ import { Tex } from '../../components/Tex'
 import { TokenChip } from '../../components/TokenChip'
 import { useViewStore } from '../../store/viewStore'
 import { Eq, Section, Sym } from '../shared/Eq'
+import { OpLink } from '../shared/OpLink'
 import { useSelectedToken } from '../shared/useSelectedToken'
 import type { VizProps } from '../types'
 
@@ -31,20 +32,20 @@ export function OutputView({ trace }: VizProps) {
         intro="Each token’s final vector is multiplied by a 16 × 56 matrix: one column per vocabulary word. The result is a score (logit) for every word, at every position."
       >
         <Eq>
-          <TensorGrid label="Final vectors" data={x.data} shape={x.shape} rowTokens={trace.tokens} highlightRows={row} cellSize={10} />
-          <Sym>×</Sym>
-          <TensorGrid label={<Tex>{'W_{out}'}</Tex>} data={w.data} shape={w.shape} colLabels={trace.vocab} cellSize={8} />
+          <TensorGrid label="Final vectors" traceId={x.id} data={x.data} shape={x.shape} rowTokens={trace.tokens} highlightRows={row} cellSize={10} />
+          <OpLink event="unembed.matmul">×</OpLink>
+          <TensorGrid label={<Tex>{'W_{out}'}</Tex>} traceId={w.id} data={w.data} shape={w.shape} colLabels={trace.vocab} cellSize={8} />
           <Sym note="+ bias">=</Sym>
-          <TensorGrid label="Logits" data={logits.data} shape={logits.shape} colLabels={trace.vocab} highlightRows={row} cellSize={8} />
+          <TensorGrid label="Logits" traceId={logits.id} data={logits.data} shape={logits.shape} colLabels={trace.vocab} highlightRows={row} cellSize={8} />
         </Eq>
       </Section>
 
       <Section n={2} step="probs" title="Turn scores into probabilities" intro="Softmax makes each row positive and sum to 1. Row by row, it is the model’s guess for the word that comes next.">
         <Tex block>{'p_i = \\frac{e^{z_i}}{\\sum_j e^{z_j}}'}</Tex>
         <Eq>
-          <TensorGrid label="Logits" data={logits.data} shape={logits.shape} rowTokens={trace.tokens} highlightRows={row} cellSize={7} />
-          <Sym note="softmax per row">→</Sym>
-          <TensorGrid label="Probabilities" data={probs.data} shape={probs.shape} colLabels={trace.vocab} highlightRows={row} cellSize={7} />
+          <TensorGrid label="Logits" traceId={logits.id} data={logits.data} shape={logits.shape} rowTokens={trace.tokens} highlightRows={row} cellSize={7} />
+          <OpLink event="probs" note="softmax per row">→</OpLink>
+          <TensorGrid label="Probabilities" traceId={probs.id} data={probs.data} shape={probs.shape} colLabels={trace.vocab} highlightRows={row} cellSize={7} />
         </Eq>
       </Section>
 

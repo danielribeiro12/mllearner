@@ -103,3 +103,23 @@
   gap: 8px;
   margin: 4px 0 10px;
 }
+.op-link {
+  border: 1px dashed transparent;
+  background: none;
+  border-radius: 8px;
+  cursor: zoom-in;
+  padding: 22px 6px 4px;
+  font: inherit;
+}
+.op-link .sym-glyph {
+  color: #6a55b4;
+}
+.op-link-hint {
+  font-size: 10px;
+  color: #6a55b4;
+  opacity: 0.7;
+}
+.op-link:hover {
+  border-color: #9d88d4;
+  background: #efeafb;
+}

@@ -52,13 +52,13 @@ export function LayerNormView({ trace, scope }: VizProps) {
       >
         <Tex block>{'y = \\frac{x - \\operatorname{mean}(x)}{\\sqrt{\\operatorname{var}(x) + \\varepsilon}} \\cdot \\gamma + \\beta'}</Tex>
         <Eq>
-          <TensorGrid label="Input" data={input.data} shape={input.shape} rowTokens={trace.tokens} highlightRows={new Set([t])} cellSize={16} />
+          <TensorGrid label="Input" traceId={input.id} data={input.data} shape={input.shape} rowTokens={trace.tokens} highlightRows={new Set([t])} cellSize={16} />
           <Sym note="LayerNorm">→</Sym>
-          <TensorGrid label="Output" data={out.data} shape={out.shape} rowTokens={trace.tokens} highlightRows={new Set([t])} cellSize={16} />
+          <TensorGrid label="Output" traceId={out.id} data={out.data} shape={out.shape} rowTokens={trace.tokens} highlightRows={new Set([t])} cellSize={16} />
         </Eq>
         <Eq>
-          <TensorGrid label={<Tex>{'\\gamma\\ \\text{(scale)}'}</Tex>} data={gamma.data} shape={gamma.shape} cellSize={16} />
-          <TensorGrid label={<Tex>{'\\beta\\ \\text{(shift)}'}</Tex>} data={beta.data} shape={beta.shape} cellSize={16} />
+          <TensorGrid label={<Tex>{'\\gamma\\ \\text{(scale)}'}</Tex>} traceId={gamma.id} data={gamma.data} shape={gamma.shape} cellSize={16} />
+          <TensorGrid label={<Tex>{'\\beta\\ \\text{(shift)}'}</Tex>} traceId={beta.id} data={beta.data} shape={beta.shape} cellSize={16} />
         </Eq>
       </Section>
 

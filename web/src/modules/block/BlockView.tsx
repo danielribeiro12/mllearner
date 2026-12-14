@@ -5,6 +5,7 @@ import { TensorGrid } from '../../components/TensorGrid'
 import type { Trace } from '../../engine'
 import { blockOf, paths } from '../routes'
 import { Section, Sym } from '../shared/Eq'
+import { OpLink } from '../shared/OpLink'
 import type { VizProps } from '../types'
 import { ZoomBox } from '../zoom/ZoomBox'
 import { SkipArc } from './SkipArc'
@@ -38,7 +39,7 @@ function SublayerRow({ trace, s }: { trace: Trace; s: Sublayer }) {
   const streamMax = Math.max(maxAbsFinite(x.data), maxAbsFinite(out.data))
   const grid = (id: string, label: string, maxAbs?: number, tokens = false) => {
     const e = trace.get(id)
-    return <TensorGrid label={label} data={e.data} shape={e.shape} cellSize={CELL} maxAbs={maxAbs} rowTokens={tokens ? trace.tokens : undefined} />
+    return <TensorGrid label={label} traceId={e.id} data={e.data} shape={e.shape} cellSize={CELL} maxAbs={maxAbs} rowTokens={tokens ? trace.tokens : undefined} />
   }
   return (
     <Section n={s.n} step={s.step} title={s.title} intro={s.intro}>
@@ -54,7 +55,7 @@ function SublayerRow({ trace, s }: { trace: Trace; s: Sublayer }) {
         <Sym>→</Sym>
         {grid(s.f, 'Update')}
         <span ref={plus} className="sublayer-plus">
-          <Sym note="add to stream">⊕</Sym>
+          <OpLink event={`${s.step}.residual`} note="add to stream">⊕</OpLink>
         </span>
         {grid(s.out, 'Stream out', streamMax)}
       </div>

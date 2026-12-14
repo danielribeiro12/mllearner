@@ -5,7 +5,7 @@ import { AttentionView } from './AttentionView'
 export const attentionModule: VizModule = {
   id: 'attention',
   title: 'Multi-head attention',
-  children: [],
+  children: ['op'],
   scopes: ['norm', '{q,k,v}', '{q,k,v}.weight', 'head.*.*', 'concat', 'proj', 'proj.weight'],
   Component: AttentionView,
   timeline: ({ root }) =>
