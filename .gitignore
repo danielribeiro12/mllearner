@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pt
+.DS_Store
+training/data/
+training/out/
