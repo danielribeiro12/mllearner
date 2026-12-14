@@ -103,3 +103,81 @@
   color: var(--ink-2);
   min-width: 13em;
 }
+
+.tensor-grid-rowlabel {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-family: var(--font-mono);
+  color: var(--ink-2);
+  line-height: 1;
+  padding-right: 2px;
+}
+.tensor-grid-collabel {
+  font-family: var(--font-mono);
+  fill: var(--ink-2);
+}
+.tensor-grid-divider {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.tensor-grid .row-highlight {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  rx: 2;
+}
+
+.token-chip.clickable {
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 8px;
+}
+.token-chip.selected {
+  background: var(--token-color);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--token-color);
+}
+
+.prob-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.prob-bars li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.prob-label {
+  font-family: var(--font-mono);
+  min-width: 5em;
+  text-align: right;
+}
+.prob-track {
+  height: 12px;
+  background: var(--surface-2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.prob-fill {
+  display: block;
+  height: 100%;
+  background: #9fb8d6;
+  border-radius: 3px;
+}
+.prob-fill.top {
+  background: #d6604d;
+}
+.prob-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  min-width: 3em;
+}
+.tex-block {
+  display: block;
+  margin: 8px 0;
+}

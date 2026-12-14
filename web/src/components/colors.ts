@@ -32,3 +32,16 @@ export function tokenColor(position: number, variant: 'ink' | 'tint' = 'ink'): s
   const hue = TOKEN_HUES[position % TOKEN_HUES.length]
   return variant === 'ink' ? `oklch(0.5 0.13 ${hue})` : `oklch(0.95 0.035 ${hue})`
 }
+
+/** Diagram part kinds, each with a pastel fill and a border (as in classic GPT diagrams). */
+export type Kind = 'model' | 'embed' | 'block' | 'attn' | 'norm' | 'ffn' | 'out'
+
+export const KIND_COLORS: Record<Kind, { bg: string; border: string; ink: string }> = {
+  model: { bg: '#e9f2fa', border: '#9cc3df', ink: '#2f5d80' },
+  embed: { bg: '#ebebf6', border: '#8d92c6', ink: '#3e4380' },
+  block: { bg: '#fbecf5', border: '#d59cc2', ink: '#7a3463' },
+  attn: { bg: '#dcebfc', border: '#6f9fdc', ink: '#24548f' },
+  norm: { bg: '#def5e5', border: '#5fb784', ink: '#22663d' },
+  ffn: { bg: '#fdebdb', border: '#e2a06a', ink: '#87471a' },
+  out: { bg: '#d9f1ec', border: '#4fae9c', ink: '#1f6356' },
+}

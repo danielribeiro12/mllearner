@@ -21,6 +21,8 @@ export interface TraceEvent {
 export interface Trace {
   tokens: string[]
   ids: number[]
+  /** The model's vocabulary, for labelling logits and probabilities. */
+  vocab: readonly string[]
   events: Map<TensorId, TraceEvent>
   get(id: TensorId): TraceEvent
   /** Events whose scope is `scope` or lies under it ("block.0" matches "block.0.attn.q"), in recording order. */
@@ -50,11 +52,12 @@ export class Tracer {
     return e
   }
 
-  finish(tokens: string[], ids: number[]): Trace {
+  finish(tokens: string[], ids: number[], vocab: readonly string[] = []): Trace {
     const events = this.events
     return {
       tokens,
       ids,
+      vocab,
       events,
       get(id) {
         const e = events.get(id)

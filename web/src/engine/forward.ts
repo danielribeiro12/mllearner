@@ -63,5 +63,5 @@ export function forward(weights: ModelWeights, ids: readonly number[]): Trace {
   const logits = linear(layerNorm(x, 'final.norm'), 'unembed')
   tr.record('probs', 'softmax', [logits], ops.softmax(t(logits)))
 
-  return tr.finish(ids.map((id) => vocab[id]), [...ids])
+  return tr.finish(ids.map((id) => vocab[id]), [...ids], vocab)
 }
