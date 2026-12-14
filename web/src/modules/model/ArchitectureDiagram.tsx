@@ -1,8 +1,11 @@
 import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { KIND_COLORS, tokenColor } from '../../components/colors'
 import { formatPct, rowOf, topK } from '../../components/display'
+import { KnockSwitch } from '../../components/KnockSwitch'
+import { unitLabel, useBaseline } from '../../components/knockouts'
 import { HeatmapCells } from '../../components/MiniHeatmap'
 import type { Trace } from '../../engine'
+import { useViewStore } from '../../store/viewStore'
 import { useZoomTo } from '../zoom/useZoomTo'
 import type { Part } from './parts'
 import { layerCount, modelParts } from './parts'
@@ -125,6 +128,10 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
   const last = T - 1
   const probs = rowOf(trace.get('probs').data, trace.vocab.length, last)
   const best = topK(probs, 4)
+  const baseline = useBaseline()
+  const normal = baseline && rowOf(baseline.get('probs').data, trace.vocab.length, last)
+  const { knockouts, toggleKnockout } = useViewStore()
+  const isOff = (unit: string) => knockouts.includes(unit)
 
   const chips: { tok: string; i: number; x: number; w: number }[] = []
   for (const [i, tok] of trace.tokens.entries()) {
@@ -147,7 +154,7 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
           Next-token prediction
         </text>
         <text x={604} y={predY + 24} className="box-sub" textAnchor="end" fill={KIND_COLORS.out.ink}>
-          after “{trace.tokens[last]}”
+          {normal ? 'black ticks: with nothing switched off' : `after “${trace.tokens[last]}”`}
         </text>
         <text x={604} y={predY + PRED_H - 12} className="box-sub" textAnchor="end" fill={KIND_COLORS.out.ink}>
           generate text ›
@@ -162,8 +169,10 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
               </text>
               <rect x={160} y={by} width={330} height={12} rx={3} fill="#fff" opacity={0.7} />
               <rect x={160} y={by} width={Math.max(w, 1)} height={12} rx={3} fill={k === 0 ? '#d6604d' : '#8fb0d4'} />
-              <text x={168 + Math.max(w, 1)} y={by + 10} className="bar-value">
+              {normal && <rect className="normal-tick" x={160 + normal[v] * 330 - 1} y={by - 2} width={2.5} height={16} />}
+              <text x={168 + Math.max(w, 1, normal ? normal[v] * 330 : 0)} y={by + 10} className="bar-value">
                 {formatPct(probs[v])}
+                {normal && ` (normally ${formatPct(normal[v])})`}
               </text>
             </g>
           )
@@ -191,8 +200,8 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
       {blockY.map((by, b) => {
         const p = parts.blocks[b]
         const rows = [
-          { rowY: by + 186, norm: p.normAttn, f: p.attn, fId: `block.${b}.attn.proj` },
-          { rowY: by + 86, norm: p.normMlp, f: p.ffn, fId: `block.${b}.mlp.down` },
+          { rowY: by + 186, norm: p.normAttn, f: p.attn, fId: `block.${b}.attn.proj`, unit: `block.${b}.attn` },
+          { rowY: by + 86, norm: p.normMlp, f: p.ffn, fId: `block.${b}.mlp.down`, unit: `block.${b}.mlp` },
         ]
         return (
           <g key={b}>
@@ -205,8 +214,8 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
                 open block ›
               </text>
             </PartG>
-            {rows.map(({ rowY, norm, f, fId }) => (
-              <g key={f.id}>
+            {rows.map(({ rowY, norm, f, fId, unit }) => (
+              <g key={f.id} className={isOff(unit) ? 'branch off' : 'branch'}>
                 <Wire d={`M${LANE} ${rowY + 30}H210V${rowY}H226`} flow={f.flow} />
                 <PartG part={norm}>
                   <Box x={228} y={rowY - 20} w={96} h={40} part={norm} />
@@ -218,6 +227,7 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
                   </Box>
                 </PartG>
                 <Wire d={`M474 ${rowY - 28}V${rowY - 38}H${LANE + PLUS_R + 2}`} flow={f.flow} />
+                <KnockSwitch x={300} y={rowY - 38} on={!isOff(unit)} label={unitLabel(unit)} onToggle={() => toggleKnockout(unit)} />
               </g>
             ))}
           </g>
@@ -233,6 +243,23 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
       {lane.map((node, i) => (
         <Plus key={i} cx={LANE} cy={node.y} flow={node.flow} />
       ))}
+      {/* Skip-connection switches sit on the lane, between each branch point and its ⊕ */}
+      {blockY.flatMap((by, b) =>
+        [
+          { rowY: by + 186, unit: `block.${b}.attn.skip` },
+          { rowY: by + 86, unit: `block.${b}.mlp.skip` },
+        ].map(({ rowY, unit }) => (
+          <g key={unit}>
+            {isOff(unit) && (
+              <path className="skip-cut" stroke={KIND_COLORS.block.bg} d={`M${LANE} ${rowY + 26}V${rowY - 38 + PLUS_R + 4}`} />
+            )}
+            <text x={LANE - 20} y={rowY} className="switch-label" textAnchor="end">
+              skip
+            </text>
+            <KnockSwitch x={LANE} y={rowY - 4} on={!isOff(unit)} label={unitLabel(unit)} onToggle={() => toggleKnockout(unit)} />
+          </g>
+        )),
+      )}
       <PartG part={parts.embSum}>
         <circle cx={LANE} cy={plusY} r={PLUS_R + 4} fill="transparent" />
       </PartG>

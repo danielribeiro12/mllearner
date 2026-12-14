@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { maxAbsFinite } from '../../components/colors'
 import { transposed } from '../../components/display'
+import { KnockToggle } from '../../components/KnockToggle'
 import { TensorGrid } from '../../components/TensorGrid'
 import { Tex } from '../../components/Tex'
 import { Eq, Section, Sym } from '../shared/Eq'
@@ -22,6 +23,7 @@ export function AttentionView({ trace, scope }: VizProps) {
   const [head, setHead] = useState(0)
   const selected = useSelectedToken(trace)
   const setSelected = useViewStore((s) => s.setSelectedToken)
+  const knockouts = useViewStore((s) => s.knockouts)
   const nHead = trace.byScope(`${scope}.head`).filter((e) => e.id.endsWith('.weights')).length
   const tokens = trace.tokens
   const T = tokens.length
@@ -65,6 +67,13 @@ export function AttentionView({ trace, scope }: VizProps) {
             </button>
           ))}
         </div>
+        <p className="head-switch">
+          <KnockToggle unit={`${scope}.${h}`}>
+            {knockouts.includes(`${scope}.${h}`)
+              ? `Head ${head + 1} is switched off: its output is replaced by zeros before the heads are combined.`
+              : `Head ${head + 1} is on. Switch it off to see what the model loses without it.`}
+          </KnockToggle>
+        </p>
 
         <h3>Scores: how well each query matches each key</h3>
         <Eq>

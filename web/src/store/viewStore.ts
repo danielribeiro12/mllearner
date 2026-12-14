@@ -17,6 +17,10 @@ interface ViewState {
   selectedToken: number | null
   zoom: ZoomOrigin | null
   sampling: SampleSettings
+  /** Parts switched off (see knockoutUnits() in the engine). */
+  knockouts: string[]
+  toggleKnockout(unit: string): void
+  clearKnockouts(): void
   setSampling(s: Partial<SampleSettings>): void
   setText(text: string): void
   setSelectedToken(t: number | null): void
@@ -28,6 +32,12 @@ export const useViewStore = create<ViewState>((set) => ({
   selectedToken: null,
   zoom: null,
   sampling: { temperature: 1, topK: 0 },
+  knockouts: [],
+  toggleKnockout: (unit) =>
+    set((state) => ({
+      knockouts: state.knockouts.includes(unit) ? state.knockouts.filter((k) => k !== unit) : [...state.knockouts, unit],
+    })),
+  clearKnockouts: () => set({ knockouts: [] }),
   setSampling: (s) => set((state) => ({ sampling: { ...state.sampling, ...s } })),
   setText: (text) => set({ text, selectedToken: null }),
   setSelectedToken: (selectedToken) => set({ selectedToken }),

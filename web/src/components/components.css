@@ -193,3 +193,75 @@
   opacity: 0.75;
   font-size: 11px;
 }
+
+.knock-switch {
+  cursor: pointer;
+  outline: none;
+}
+.knock-switch .ks-track {
+  fill: #3f9b6c;
+  stroke: #fff;
+  stroke-width: 1.5;
+  transition: fill 0.2s;
+}
+.knock-switch .ks-knob {
+  fill: #fff;
+  transition: cx 0.2s;
+}
+.knock-switch.off .ks-track {
+  fill: #b9b9c4;
+}
+.knock-switch:hover .ks-track,
+.knock-switch:focus-visible .ks-track {
+  stroke: #1d1d24;
+}
+@media (prefers-reduced-motion: reduce) {
+  .knock-switch .ks-track,
+  .knock-switch .ks-knob {
+    transition: none;
+  }
+}
+
+.knock-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.knock-toggle button {
+  position: relative;
+  width: 34px;
+  height: 19px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: #3f9b6c;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.knock-toggle .kt-knob {
+  position: absolute;
+  top: 3px;
+  left: 18px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.2s;
+}
+.knock-toggle.off button {
+  background: #b9b9c4;
+}
+.knock-toggle.off .kt-knob {
+  left: 3px;
+}
+.knock-toggle.off {
+  color: #8a5a00;
+}
+@media (prefers-reduced-motion: reduce) {
+  .knock-toggle button,
+  .knock-toggle .kt-knob {
+    transition: none;
+  }
+}

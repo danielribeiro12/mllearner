@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { useLocation } from 'react-router'
 import { KIND_COLORS } from '../components/colors'
 import { TokenChip } from '../components/TokenChip'
+import { BaselineContext } from '../components/knockouts'
 import { TraceContext } from '../components/traceContext'
 import { forward, tokenize } from '../engine'
 import { getModule, ModuleHost } from '../modules'
@@ -11,13 +12,14 @@ import { useZoomTo } from '../modules/zoom/useZoomTo'
 import { ZoomStage } from '../modules/zoom/ZoomStage'
 import { useModelStore } from '../store/modelStore'
 import { useSentenceText, useViewStore } from '../store/viewStore'
+import { KnockoutStatus } from './KnockoutStatus'
 import { SentenceInput } from './SentenceInput'
 import './app.css'
 
 /** Header (breadcrumbs, sentence, tokens) plus the current zoom level. */
 export function Shell() {
   const { status, weights, sentences, error, load } = useModelStore()
-  const { setText, selectedToken, setSelectedToken } = useViewStore()
+  const { setText, selectedToken, setSelectedToken, knockouts, toggleKnockout, clearKnockouts } = useViewStore()
   const text = useSentenceText()
   const { pathname } = useLocation()
   const zoomTo = useZoomTo()
@@ -30,10 +32,14 @@ export function Shell() {
     () => (weights ? tokenize(text, weights.vocab, weights.config.block_size) : null),
     [weights, text],
   )
-  const trace = useMemo(() => (weights && tokenized ? forward(weights, tokenized.ids) : null), [weights, tokenized])
+  const baseline = useMemo(() => (weights && tokenized ? forward(weights, tokenized.ids) : null), [weights, tokenized])
+  const trace = useMemo(
+    () => (weights && tokenized && knockouts.length ? forward(weights, tokenized.ids, { knockouts }) : baseline),
+    [weights, tokenized, knockouts, baseline],
+  )
 
   if (status === 'error') return <p className="page">Could not load the model: {error}</p>
-  if (!trace || !weights || !tokenized) return <p className="page">Loading the model…</p>
+  if (!trace || !baseline || !weights || !tokenized) return <p className="page">Loading the model…</p>
 
   const nLayer = weights.config.n_layer
   const resolved = resolve(pathname, nLayer)
@@ -45,64 +51,69 @@ export function Shell() {
 
   return (
     <TraceContext.Provider value={trace}>
-      <div className="page">
-        <header className="app-header">
-          <div className="brand-row">
-            <span className="brand">LLM Zoom</span>
-            <nav aria-label="Zoom path" className="crumbs">
-              {crumbs.map((c, i) =>
-                i === crumbs.length - 1 ? (
-                  <span key={c.path} aria-current="page" className="crumb current" style={{ color: KIND_COLORS[c.route.kind].ink }}>
-                    {c.title}
-                  </span>
-                ) : (
-                  <span key={c.path} className="crumb">
-                    <a
-                      href={c.path}
-                      onClick={(e) => {
-                        e.preventDefault()
-                        zoomTo(c.path)
-                      }}
-                    >
+      <BaselineContext.Provider value={knockouts.length ? baseline : null}>
+        <div className="page">
+          <header className="app-header">
+            <div className="brand-row">
+              <span className="brand">LLM Zoom</span>
+              <nav aria-label="Zoom path" className="crumbs">
+                {crumbs.map((c, i) =>
+                  i === crumbs.length - 1 ? (
+                    <span key={c.path} aria-current="page" className="crumb current" style={{ color: KIND_COLORS[c.route.kind].ink }}>
                       {c.title}
-                    </a>
-                    <span className="crumb-sep" aria-hidden>›</span>
-                  </span>
-                ),
-              )}
-            </nav>
-          </div>
-          <div className="input-row">
-            <SentenceInput
-              text={text}
-              examples={sentences.map((s) => s.text)}
-              vocab={weights.vocab}
-              maxTokens={weights.config.block_size}
-              tokenized={tokenized}
-              onChange={setText}
-            />
-            <div className="token-row" role="group" aria-label="Tokens; click one to focus on it">
-              {trace.tokens.map((t, i) => (
-                <TokenChip key={i} token={t} position={i} selected={i === focus} onClick={() => setSelectedToken(i)} />
-              ))}
+                    </span>
+                  ) : (
+                    <span key={c.path} className="crumb">
+                      <a
+                        href={c.path}
+                        onClick={(e) => {
+                          e.preventDefault()
+                          zoomTo(c.path)
+                        }}
+                      >
+                        {c.title}
+                      </a>
+                      <span className="crumb-sep" aria-hidden>›</span>
+                    </span>
+                  ),
+                )}
+              </nav>
             </div>
-          </div>
-        </header>
-
-        {here ? (
-          <ZoomStage key={pathname}>
-            <h1 className="view-title">{opEvent ? `${opTitle(opEvent)}: ${here.title}` : here.title}</h1>
-            <ModuleHost module={getModule(here.route.module)} trace={trace} scope={here.scope} />
-          </ZoomStage>
-        ) : (
-          <p>
-            Nothing at this zoom level.{' '}
-            <a href="/" onClick={(e) => (e.preventDefault(), zoomTo('/'))}>
-              Back to the model
-            </a>
-          </p>
-        )}
-      </div>
+            <div className="input-row">
+              <SentenceInput
+                text={text}
+                examples={sentences.map((s) => s.text)}
+                vocab={weights.vocab}
+                maxTokens={weights.config.block_size}
+                tokenized={tokenized}
+                onChange={setText}
+              />
+              <div className="token-row" role="group" aria-label="Tokens; click one to focus on it">
+                {trace.tokens.map((t, i) => (
+                  <TokenChip key={i} token={t} position={i} selected={i === focus} onClick={() => setSelectedToken(i)} />
+                ))}
+              </div>
+            </div>
+            {knockouts.length > 0 && (
+              <KnockoutStatus trace={trace} baseline={baseline} knockouts={knockouts} onToggle={toggleKnockout} onClear={clearKnockouts} />
+            )}
+          </header>
+  
+          {here ? (
+            <ZoomStage key={pathname}>
+              <h1 className="view-title">{opEvent ? `${opTitle(opEvent)}: ${here.title}` : here.title}</h1>
+              <ModuleHost module={getModule(here.route.module)} trace={trace} scope={here.scope} />
+            </ZoomStage>
+          ) : (
+            <p>
+              Nothing at this zoom level.{' '}
+              <a href="/" onClick={(e) => (e.preventDefault(), zoomTo('/'))}>
+                Back to the model
+              </a>
+            </p>
+          )}
+        </div>
+      </BaselineContext.Provider>
     </TraceContext.Provider>
   )
 }

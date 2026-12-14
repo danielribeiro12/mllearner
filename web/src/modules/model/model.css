@@ -60,3 +60,23 @@
 .architecture .pulse {
   fill: #d6604d;
 }
+.architecture .branch.off .part .box {
+  opacity: 0.35;
+  stroke-dasharray: 5 4;
+}
+.architecture .branch.off .wire {
+  stroke: #b9b9c4;
+  stroke-dasharray: 4 4;
+}
+.architecture .skip-cut {
+  stroke-width: 6;
+  stroke-dasharray: 5 5;
+}
+.architecture .normal-tick {
+  fill: #1d1d24;
+}
+.architecture .switch-label {
+  font-size: 10.5px;
+  font-style: italic;
+  fill: var(--ink-2);
+}
