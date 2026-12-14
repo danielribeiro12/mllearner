@@ -195,3 +195,26 @@ body {
   background: #fff;
   cursor: pointer;
 }
+
+.modes {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+.modes a {
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.modes a:hover {
+  border-color: #9aa0b4;
+}
+.modes a[aria-current='page'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}

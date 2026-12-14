@@ -28,3 +28,6 @@ export const OpMatmulLinear = () => <Level module="op" scope="block.1.mlp.up.mat
 export const OpSoftmax = () => <Level module="op" scope="block.0.attn.head.1.weights" />
 export const OpMask = () => <Level module="op" scope="block.0.attn.head.0.masked" />
 export const OpEmbedding = () => <Level module="op" scope="embed.tok" />
+export const FollowToken = () => <Level module="token" scope="" />
+/** Picking a word updates the store's text; the fixture trace stays fixed here, so the sentence won't grow. */
+export const Generate = () => <Level module="generate" scope="" />

@@ -6,7 +6,7 @@ import { BaselineContext } from '../components/knockouts'
 import { TraceContext } from '../components/traceContext'
 import { forward, tokenize } from '../engine'
 import { getModule, ModuleHost } from '../modules'
-import { breadcrumbs, resolve } from '../modules/routes'
+import { breadcrumbs, paths, resolve } from '../modules/routes'
 import { opTitle } from '../modules/op/opInfo'
 import { useZoomTo } from '../modules/zoom/useZoomTo'
 import { ZoomStage } from '../modules/zoom/ZoomStage'
@@ -77,6 +77,24 @@ export function Shell() {
                     </span>
                   ),
                 )}
+              </nav>
+              <nav aria-label="Other views" className="modes">
+                {[
+                  { to: paths.token, label: 'Follow a token' },
+                  { to: paths.generate, label: 'Generate text' },
+                ].map((m) => (
+                  <a
+                    key={m.to}
+                    href={m.to}
+                    aria-current={pathname === m.to ? 'page' : undefined}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      zoomTo(m.to)
+                    }}
+                  >
+                    {m.label}
+                  </a>
+                ))}
               </nav>
             </div>
             <div className="input-row">

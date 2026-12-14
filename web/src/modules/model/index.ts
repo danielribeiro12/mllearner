@@ -15,7 +15,7 @@ const STEP_LABELS: Record<string, string> = {
 export const modelModule: VizModule = {
   id: 'model',
   title: 'GPT model',
-  children: ['embed', 'block', 'attention', 'mlp', 'layernorm', 'output', 'generate'],
+  children: ['embed', 'block', 'attention', 'mlp', 'layernorm', 'output', 'generate', 'token'],
   scopes: ['embed.*', 'block.*', 'final.norm', 'unembed', 'probs'],
   Component: ModelView,
   timeline({ trace, root }) {

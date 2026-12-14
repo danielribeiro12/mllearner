@@ -41,6 +41,7 @@ export const ROUTES: ZoomRoute[] = [
   },
   { path: '/final-norm', module: 'layernorm', kind: 'norm', title: () => 'Final LayerNorm', scope: () => 'final.norm' },
   { path: '/output', module: 'output', kind: 'out', title: () => 'Output layer', scope: () => '' },
+  { path: '/token', module: 'token', kind: 'embed', title: () => 'Follow a token', scope: () => '' },
   { path: '/generate', module: 'generate', kind: 'out', title: () => 'Generate text', scope: () => '' },
 ]
 
@@ -55,6 +56,7 @@ export const paths = {
   finalNorm: '/final-norm',
   output: '/output',
   generate: '/generate',
+  token: '/token',
   /** An op view under the current view; `event` is relative to that view's scope. */
   op: (viewPath: string, event: string) => `${viewPath.replace(/\/+$/, '')}/op/${event}`,
 }
