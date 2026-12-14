@@ -220,7 +220,7 @@ Under `prefers-reduced-motion`, `TimelineControls` seeks instead of tweening.
 | Edit-size meter ✅ | New traced events `block.b.{attn,mlp}.edit_size` (per-token L2 norm of the update), golden-tested, drawn per token |
 | Cell provenance | Engine `provenance(event, index)` → input cells per op (index math only), unit-tested per op; hovering highlights the sources across grids |
 | Block picker | Switch block 0/1 from the block view; the URL updates |
-| Predict checkpoints | MDX `<Predict>` component; the answer is revealed by stepping the timeline; the result is saved in localStorage |
+| Predict checkpoints ✅ | MDX `<Checkpoint>` component; the answer is revealed by stepping the timeline; the result is saved in localStorage |
 | `unembed` module | Logits grid → probabilities, top-k bar |
 
 ### M3: Breadth
@@ -394,3 +394,21 @@ Decisions made here:
 - The logit lens reuses the trained final LayerNorm and unembedding. On "the mouse ate the" it shows the guess
   jumping from adjectives to "cheese" at block 1's attention; switching off head 1 there drops "cheese" from 53% to
   under 1%.
+
+## Lessons and checkpoints
+
+Views with a `lesson` id get a foldable lesson card above them (rendered by the Shell, so Ladle needs no MDX setup).
+Lessons are short MDX files in `web/src/lessons/`; each holds a `<Checkpoint id="…" />`. Checkpoints live in
+`lessons/checkpoints.ts` as question, options, answer and explanation functions of the current trace, so they work for
+any sentence the learner types (tested on five, including `<unk>` and one-word input). Answering locks the choice and
+reveals the real numbers; some offer a "try it" action (switching the head off). Progress is stored in localStorage
+under `llm-zoom-progress`.
+
+Lessons: the whole model (knockout question), attention (which token does the last one attend to), follow a token
+(when the answer first becomes the top guess), generate (greedy decoding).
+
+Decisions made here:
+
+- The answer is revealed on click rather than by stepping the timeline: simpler, and it works on views without
+  meaningful steps.
+- Only the first guess per checkpoint is recorded; "Ask me again" lets learners retry without changing the record.

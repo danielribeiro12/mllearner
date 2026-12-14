@@ -17,6 +17,7 @@ export const modelModule: VizModule = {
   title: 'GPT model',
   children: ['embed', 'block', 'attention', 'mlp', 'layernorm', 'output', 'generate', 'token'],
   scopes: ['embed.*', 'block.*', 'final.norm', 'unembed', 'probs'],
+  lesson: 'model',
   Component: ModelView,
   timeline({ trace, root }) {
     const q = gsap.utils.selector(root)

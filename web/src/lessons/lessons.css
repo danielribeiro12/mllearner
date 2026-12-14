@@ -1,0 +1,145 @@
+.lesson-card {
+  margin: 0 0 18px;
+  background: #fffdf6;
+  border: 1px solid #ecdcae;
+  border-radius: 14px;
+  max-width: 980px;
+}
+.lesson-card summary {
+  cursor: pointer;
+  padding: 10px 16px;
+  font-weight: 650;
+  font-size: 15px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.lesson-kicker {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8a5a00;
+}
+.lesson-progress {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.lesson-body {
+  padding: 0 18px 14px;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.lesson-body p {
+  margin: 0 0 10px;
+}
+.checkpoint {
+  margin-top: 10px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.checkpoint.muted {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.cp-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cp-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: #5b5bd6;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.cp-done {
+  font-size: 12px;
+  color: #3f9b6c;
+}
+.cp-question {
+  margin: 8px 0 10px !important;
+  font-weight: 600;
+}
+.cp-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cp-option {
+  font: inherit;
+  font-size: 13.5px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line);
+  background: #f6f7fa;
+  cursor: pointer;
+}
+.cp-option:hover:not(:disabled) {
+  border-color: #5b5bd6;
+}
+.cp-option.right {
+  border-color: #3f9b6c;
+  background: #e3f4ea;
+  font-weight: 600;
+}
+.cp-option.wrong {
+  border-color: #c0504d;
+  background: #fbe9e7;
+  text-decoration: line-through;
+}
+.cp-option.other {
+  opacity: 0.45;
+  cursor: default;
+}
+.cp-reveal {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  animation: cp-in 0.35s ease-out;
+}
+.cp-reveal.right {
+  background: #eef8f2;
+}
+.cp-reveal.wrong {
+  background: #fdf2f0;
+}
+@keyframes cp-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-reveal {
+    animation: none;
+  }
+}
+.cp-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+.cp-actions button {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+}
+.cp-actions button.link {
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  text-decoration: underline;
+}

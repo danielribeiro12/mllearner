@@ -7,6 +7,7 @@ export const attentionModule: VizModule = {
   title: 'Multi-head attention',
   children: ['op'],
   scopes: ['norm', '{q,k,v}', '{q,k,v}.weight', 'head.*.*', 'concat', 'proj', 'proj.weight'],
+  lesson: 'attention',
   Component: AttentionView,
   timeline: ({ root }) =>
     revealTimeline(root, [

@@ -1,0 +1,10 @@
+import { Checkpoint } from './Checkpoint'
+
+Attention lets each token read from the tokens before it. Every token asks a question (its query), every earlier
+token offers an answer (its key), and the better they match, the more of that token's value gets passed along:
+
+$$
+\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d}}\right) V
+$$
+
+<Checkpoint id="attention-focus" />

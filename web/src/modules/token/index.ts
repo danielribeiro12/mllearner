@@ -7,6 +7,7 @@ export const tokenModule: VizModule = {
   title: 'Follow a token',
   children: ['embed', 'attention', 'mlp'],
   scopes: ['embed.out', 'block.*.*.residual', 'block.*.*.edit_size', '*.stream_size', 'lens.*.probs'],
+  lesson: 'token',
   Component: TokenView,
   timeline: ({ root }) =>
     revealTimeline(root, [

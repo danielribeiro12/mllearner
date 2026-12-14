@@ -5,6 +5,7 @@ import { TokenChip } from '../components/TokenChip'
 import { BaselineContext } from '../components/knockouts'
 import { TraceContext } from '../components/traceContext'
 import { forward, tokenize } from '../engine'
+import { getLesson, LessonCard } from '../lessons'
 import { getModule, ModuleHost } from '../modules'
 import { breadcrumbs, paths, resolve } from '../modules/routes'
 import { opTitle } from '../modules/op/opInfo'
@@ -47,6 +48,7 @@ export function Shell() {
   const opEvent = resolved?.route.module === 'op' ? trace.events.get(resolved.scope) : undefined
   const here = resolved?.route.module === 'op' && (!opEvent || opEvent.op === 'param') ? null : resolved
   const crumbs = breadcrumbs(pathname, nLayer)
+  const lesson = here && here.route.module !== 'op' ? getLesson(getModule(here.route.module).lesson) : undefined
   const focus = selectedToken ?? trace.tokens.length - 1
 
   return (
@@ -120,6 +122,7 @@ export function Shell() {
           {here ? (
             <ZoomStage key={pathname}>
               <h1 className="view-title">{opEvent ? `${opTitle(opEvent)}: ${here.title}` : here.title}</h1>
+              {lesson && <LessonCard id={lesson.id} title={lesson.title} Content={lesson.Content} />}
               <ModuleHost module={getModule(here.route.module)} trace={trace} scope={here.scope} />
             </ZoomStage>
           ) : (

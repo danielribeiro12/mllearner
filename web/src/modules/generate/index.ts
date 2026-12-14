@@ -7,6 +7,7 @@ export const generateModule: VizModule = {
   title: 'Generate',
   children: ['model'],
   scopes: ['unembed', 'probs'],
+  lesson: 'generate',
   Component: GenerateView,
   timeline: ({ root }) =>
     revealTimeline(root, [

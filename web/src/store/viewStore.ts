@@ -21,6 +21,7 @@ interface ViewState {
   knockouts: string[]
   toggleKnockout(unit: string): void
   clearKnockouts(): void
+  setKnockouts(units: string[]): void
   setSampling(s: Partial<SampleSettings>): void
   setText(text: string): void
   setSelectedToken(t: number | null): void
@@ -38,6 +39,7 @@ export const useViewStore = create<ViewState>((set) => ({
       knockouts: state.knockouts.includes(unit) ? state.knockouts.filter((k) => k !== unit) : [...state.knockouts, unit],
     })),
   clearKnockouts: () => set({ knockouts: [] }),
+  setKnockouts: (knockouts) => set({ knockouts }),
   setSampling: (s) => set((state) => ({ sampling: { ...state.sampling, ...s } })),
   setText: (text) => set({ text, selectedToken: null }),
   setSelectedToken: (selectedToken) => set({ selectedToken }),
