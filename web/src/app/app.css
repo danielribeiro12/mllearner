@@ -1,0 +1,28 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 32px 48px;
+}
+.page h1 {
+  margin: 0 0 4px;
+  font-size: 24px;
+}
+.lede {
+  margin: 0 0 20px;
+  color: var(--ink-2);
+  max-width: 60ch;
+}
+.sentence-picker {
+  font-size: 14px;
+}
+.token-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 8px;
+}
+.page footer {
+  margin-top: 24px;
+  font-size: 13px;
+  color: var(--ink-2);
+}

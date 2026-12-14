@@ -24,6 +24,8 @@ export interface WeightsFile {
 export interface ModelWeights {
   config: ModelConfig
   vocab: string[]
+  /** Training results, e.g. { train_loss, val_loss, steps }. */
+  metrics: Record<string, number>
   /** Keyed by parameter scope, e.g. "block.0.attn.q.weight". */
   params: Map<string, Tensor>
 }
@@ -33,5 +35,5 @@ export function parseWeights(file: WeightsFile): ModelWeights {
     throw new Error(`unsupported weights format ${file.format}`)
   }
   const params = new Map(Object.entries(file.params).map(([name, p]) => [name, tensor(p.shape, p.data)]))
-  return { config: file.config, vocab: file.vocab, params }
+  return { config: file.config, vocab: file.vocab, metrics: file.metrics, params }
 }
