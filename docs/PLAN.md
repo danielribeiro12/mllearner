@@ -4,7 +4,8 @@ An interactive web app that teaches complete beginners how a GPT-style model wor
 generate loop down to single multiply-adds. Every number on screen comes from one real forward pass of a tiny model
 trained for this purpose.
 
-Status: **M0 done** (branch `m0-foundation`). See [M0 results](#m0-results).
+Status: **M0 done**, plus most of the M1 navigation (branch `m0-foundation`). See [M0 results](#m0-results) and
+[Architecture explorer](#architecture-explorer-m1-redesign).
 
 ## 1. Architecture
 
@@ -307,3 +308,36 @@ Simplest options taken where the brief was open:
   "the mouse ate the" → cheese 0.53; "the big dog chased the small" → fox 0.46, cat 0.35.
 - **Tests:** 400 passing (386 golden checks, 11 op/tracer unit tests, 3 registry tests). Worst engine-vs-PyTorch error
   3.8e-6. Deliberately changing a GELU constant makes 6 golden tests fail.
+
+## Architecture explorer (M1 redesign)
+
+After reviewing M0, the user asked for the top level to be a clickable architecture diagram (like a textbook GPT
+figure) with real matrices and network diagrams at each zoom level. That replaces the planned `loop`/`stack`
+levels for now.
+
+Routes (`web/src/modules/routes.ts`; block numbers are 1-based in URLs, 0-based in scopes):
+
+| URL | Module | Scope | Shows |
+|---|---|---|---|
+| `/` | `model` | `` | Architecture diagram: tokens → embeddings → blocks (LayerNorm → attention → ⊕, LayerNorm → FFN → ⊕ on the residual lane) → final norm → output → top-4 prediction. Each box has a thumbnail of its real output; hover shows the full matrix in a side panel; click zooms. ▶ lights up the forward pass bottom to top |
+| `/embed` | `embed` | `embed` | Vocabulary table with the used rows outlined → token vectors; position table → position vectors; sum |
+| `/block/:b` | `block` | `block.{b-1}` | Both sublayers as matrix flows with a measured skip-connection arc; LayerNorm, attention and FFN boxes zoom further |
+| `/block/:b/attention` | `attention` | `block.{b-1}.attn` | X × W_Q/K/V = Q/K/V; per head: Q·Kᵀ = scores → scaled → masked → weights, token-to-token attention lines, weights × V; concat × W_O |
+| `/block/:b/mlp` | `mlp` | `block.{b-1}.mlp` | 16 → 64 → 64 → 16 node-and-edge network for one token (edges = weights), GELU scatter of real points, all-token matrices |
+| `/block/:b/norm/{attn,mlp}`, `/final-norm` | `layernorm` | `…norm` | Input and output matrices, γ and β, one token's row before and after |
+| `/output` | `output` | `` | Final vectors × W_out = logits → softmax → probabilities; top-10 next words for any position |
+
+Navigation: breadcrumbs come from the resolvable prefixes of the URL. `useZoomTo` records the clicked box's rectangle,
+and `ZoomStage` grows a panel in that box's color into the new view (zooming out fades in instead). There is no
+animation on a fresh page load or with reduced motion. Clicking a token chip in the header focuses that token in
+every view that shows a single token.
+
+Still from the original M1/M2 list: `op.matmul` and the other Level 4 op views, cell-level provenance, Ladle stories per
+module, and the "every number shown is in the trace" test.
+
+Decisions made here:
+
+- The trace carries `vocab` so views can label logits without reading the model store.
+- Display transforms (transposing Kᵀ for layout, top-k ordering, choosing a color range) live in
+  `components/display.ts`. They reorder or scale traced values and never compute new ones.
+- The GELU curve is drawn from the real (before, after) pairs in the trace, not from a formula.
