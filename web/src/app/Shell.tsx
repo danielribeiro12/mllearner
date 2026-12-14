@@ -3,7 +3,7 @@ import { useLocation } from 'react-router'
 import { KIND_COLORS } from '../components/colors'
 import { TokenChip } from '../components/TokenChip'
 import { TraceContext } from '../components/traceContext'
-import { encode, forward } from '../engine'
+import { forward, tokenize } from '../engine'
 import { getModule, ModuleHost } from '../modules'
 import { breadcrumbs, resolve } from '../modules/routes'
 import { opTitle } from '../modules/op/opInfo'
@@ -11,12 +11,13 @@ import { useZoomTo } from '../modules/zoom/useZoomTo'
 import { ZoomStage } from '../modules/zoom/ZoomStage'
 import { useModelStore } from '../store/modelStore'
 import { useViewStore } from '../store/viewStore'
+import { SentenceInput } from './SentenceInput'
 import './app.css'
 
 /** Header (breadcrumbs, sentence, tokens) plus the current zoom level. */
 export function Shell() {
   const { status, weights, sentences, error, load } = useModelStore()
-  const { sentenceIndex, setSentenceIndex, selectedToken, setSelectedToken } = useViewStore()
+  const { text: typed, setText, selectedToken, setSelectedToken } = useViewStore()
   const { pathname } = useLocation()
   const zoomTo = useZoomTo()
 
@@ -24,14 +25,15 @@ export function Shell() {
     void load()
   }, [load])
 
-  const sentence = sentences[sentenceIndex]
-  const trace = useMemo(
-    () => (weights && sentence ? forward(weights, encode(sentence.text, weights.vocab)) : null),
-    [weights, sentence],
+  const text = typed ?? sentences[0]?.text ?? ''
+  const tokenized = useMemo(
+    () => (weights ? tokenize(text, weights.vocab, weights.config.block_size) : null),
+    [weights, text],
   )
+  const trace = useMemo(() => (weights && tokenized ? forward(weights, tokenized.ids) : null), [weights, tokenized])
 
   if (status === 'error') return <p className="page">Could not load the model: {error}</p>
-  if (!trace || !weights) return <p className="page">Loading the model…</p>
+  if (!trace || !weights || !tokenized) return <p className="page">Loading the model…</p>
 
   const nLayer = weights.config.n_layer
   const resolved = resolve(pathname, nLayer)
@@ -71,16 +73,14 @@ export function Shell() {
             </nav>
           </div>
           <div className="input-row">
-            <label>
-              Sentence{' '}
-              <select value={sentenceIndex} onChange={(e) => setSentenceIndex(Number(e.target.value))}>
-                {sentences.map((s, i) => (
-                  <option key={s.text} value={i}>
-                    {s.text}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <SentenceInput
+              text={text}
+              examples={sentences.map((s) => s.text)}
+              vocab={weights.vocab}
+              maxTokens={weights.config.block_size}
+              tokenized={tokenized}
+              onChange={setText}
+            />
             <div className="token-row" role="group" aria-label="Tokens; click one to focus on it">
               {trace.tokens.map((t, i) => (
                 <TokenChip key={i} token={t} position={i} selected={i === focus} onClick={() => setSelectedToken(i)} />

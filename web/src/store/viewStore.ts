@@ -9,20 +9,21 @@ export interface ZoomOrigin {
 
 /** What the learner is looking at. The zoom path itself lives in the URL. */
 interface ViewState {
-  sentenceIndex: number
+  /** The sentence being run; null until the learner types, which means the first example. */
+  text: string | null
   /** Token position in focus; null means the last token (the one being predicted from). */
   selectedToken: number | null
   zoom: ZoomOrigin | null
-  setSentenceIndex(i: number): void
+  setText(text: string): void
   setSelectedToken(t: number | null): void
   setZoom(z: ZoomOrigin | null): void
 }
 
 export const useViewStore = create<ViewState>((set) => ({
-  sentenceIndex: 0,
+  text: null,
   selectedToken: null,
   zoom: null,
-  setSentenceIndex: (sentenceIndex) => set({ sentenceIndex, selectedToken: null }),
+  setText: (text) => set({ text, selectedToken: null }),
   setSelectedToken: (selectedToken) => set({ selectedToken }),
   setZoom: (zoom) => set({ zoom }),
 }))

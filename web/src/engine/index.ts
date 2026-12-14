@@ -1,6 +1,7 @@
 export { forward, knockoutUnits, streamPoints } from './forward'
 export type { ForwardOptions } from './forward'
-export { encode, BOS, UNK } from './tokenizer'
+export { encode, tokenize, BOS, UNK } from './tokenizer'
+export type { Tokenized } from './tokenizer'
 export { parseWeights } from './weights'
 export type { ModelConfig, ModelWeights, WeightsFile } from './weights'
 export { inScope } from './trace'
