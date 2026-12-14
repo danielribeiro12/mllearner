@@ -181,3 +181,15 @@
   display: block;
   margin: 8px 0;
 }
+.tensor-grid .cell.source {
+  stroke: #ffb000;
+  stroke-width: 2.5;
+  paint-order: stroke;
+}
+.tensor-grid svg.clickable-cells .cell {
+  cursor: pointer;
+}
+.tooltip-sources {
+  opacity: 0.75;
+  font-size: 11px;
+}

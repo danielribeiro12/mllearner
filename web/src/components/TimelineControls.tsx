@@ -17,6 +17,8 @@ export function TimelineControls({ timeline }: { timeline: gsap.core.Timeline })
   const reduced = usePrefersReducedMotion()
   const [time, setTime] = useState(() => timeline.time())
   const [playing, setPlaying] = useState(false)
+  // Where an in-flight step is heading, so rapid clicks step from there, not from mid-tween.
+  const [target, setTarget] = useState<number | null>(null)
   const tween = useRef<gsap.core.Tween | null>(null)
   const timer = useRef<number | null>(null)
   const labels = useMemo(
@@ -39,6 +41,7 @@ export function TimelineControls({ timeline }: { timeline: gsap.core.Timeline })
     tween.current = null
     if (timer.current !== null) window.clearInterval(timer.current)
     timer.current = null
+    setTarget(null)
     timeline.pause()
   }, [timeline])
   useEffect(() => stop, [stop])
@@ -46,15 +49,20 @@ export function TimelineControls({ timeline }: { timeline: gsap.core.Timeline })
   const goTo = useCallback(
     (label: string) => {
       stop()
-      if (reduced) timeline.seek(label)
-      else tween.current = timeline.tweenTo(label)
+      if (reduced) {
+        timeline.seek(label)
+        return
+      }
+      setTarget(timeline.labels[label])
+      tween.current = timeline.tweenTo(label, { onComplete: () => setTarget(null) })
     },
     [reduced, stop, timeline],
   )
 
-  const current = labels.findLastIndex((l) => l.at <= time + EPS)
-  const next = labels.find((l) => l.at > time + EPS)
-  const prev = labels.findLast((l) => l.at < time - EPS)
+  const at = target ?? time
+  const current = labels.findLastIndex((l) => l.at <= at + EPS)
+  const next = labels.find((l) => l.at > at + EPS)
+  const prev = labels.findLast((l) => l.at < at - EPS)
 
   const play = () => {
     stop()

@@ -34,7 +34,7 @@ export function tokenColor(position: number, variant: 'ink' | 'tint' = 'ink'): s
 }
 
 /** Diagram part kinds, each with a pastel fill and a border (as in classic GPT diagrams). */
-export type Kind = 'model' | 'embed' | 'block' | 'attn' | 'norm' | 'ffn' | 'out'
+export type Kind = 'model' | 'embed' | 'block' | 'attn' | 'norm' | 'ffn' | 'out' | 'op'
 
 export const KIND_COLORS: Record<Kind, { bg: string; border: string; ink: string }> = {
   model: { bg: '#e9f2fa', border: '#9cc3df', ink: '#2f5d80' },
@@ -44,4 +44,5 @@ export const KIND_COLORS: Record<Kind, { bg: string; border: string; ink: string
   norm: { bg: '#def5e5', border: '#5fb784', ink: '#22663d' },
   ffn: { bg: '#fdebdb', border: '#e2a06a', ink: '#87471a' },
   out: { bg: '#d9f1ec', border: '#4fae9c', ink: '#1f6356' },
+  op: { bg: '#efeafb', border: '#9d88d4', ink: '#4a3a86' },
 }
