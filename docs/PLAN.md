@@ -332,8 +332,24 @@ and `ZoomStage` grows a panel in that box's color into the new view (zooming out
 animation on a fresh page load or with reduced motion. Clicking a token chip in the header focuses that token in
 every view that shows a single token.
 
-Still from the original M1/M2 list: `op.matmul` and the other Level 4 op views, cell-level provenance, Ladle stories per
-module, and the "every number shown is in the trace" test.
+Level 4 and provenance (done after the redesign):
+
+- **Op views.** Any view path plus `/op/<event>` opens one traced operation (e.g.
+  `/block/1/attention/op/head.0.scores`); the event is relative to the parent view's scope. Operator symbols in the
+  views (×, +, ⊕, the scale/mask/softmax/GELU arrows) are `OpLink`s that zoom there. Matmuls get `MatmulOp`: A × B
+  (Bᵀ drawn when the op uses transposeB) = C, a timeline that fills C one row per step, and a click-a-cell dot-product
+  panel whose terms come from the engine's `dotProduct()`; for linear layers it also shows the bias step from the next
+  traced event. Other ops get `GenericOp` (inputs → output with formula). Parameter "ops" are rejected.
+- **Cell provenance.** `engine/provenance.ts` maps an output cell to its input cells per op (index math only), tested
+  by rebuilding sampled cells of every event from their sources. `displayProvenance` also looks through a linear
+  layer's bias add to its matmul's sources. Grids given a `traceId` publish hovers to a shared store and outline the
+  cells that feed the hovered one in yellow; the tooltip names the sources.
+- **Ladle.** `Modules.stories.tsx` renders every module and several op views on a fixture trace
+  (`src/fixtures/fixtureTrace.ts`). Ladle bundles its own Vite 6, so `.ladle/config.mjs` points it at a minimal Vite
+  config with the automatic JSX runtime; without it every story fails with "React is not defined".
+
+Still open: the "every number shown is in the trace" test, op views for LayerNorm internals (needs traced
+mean/variance), and Playwright screenshots.
 
 Decisions made here:
 
