@@ -1,28 +1,83 @@
+body {
+  background: #f6f7fa;
+}
 .page {
-  max-width: 1200px;
+  max-width: 1480px;
   margin: 0 auto;
-  padding: 24px 32px 48px;
+  padding: 0 28px 48px;
 }
-.page h1 {
-  margin: 0 0 4px;
-  font-size: 24px;
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(246, 247, 250, 0.94);
+  backdrop-filter: blur(6px);
+  padding: 14px 0 12px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-.lede {
-  margin: 0 0 20px;
-  color: var(--ink-2);
-  max-width: 60ch;
+.brand-row {
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
 }
-.sentence-picker {
+.brand {
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
   font-size: 14px;
+}
+.crumb a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.crumb a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.crumb-sep {
+  margin-left: 6px;
+  color: var(--ink-2);
+}
+.crumb.current {
+  font-weight: 650;
+}
+.input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+}
+.input-row select {
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
 }
 .token-row {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 12px 0 8px;
 }
-.page footer {
-  margin-top: 24px;
-  font-size: 13px;
-  color: var(--ink-2);
+.view-title {
+  font-size: 26px;
+  margin: 10px 0 14px;
+  letter-spacing: -0.01em;
+}
+.module-host .timeline-controls {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  margin-top: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }

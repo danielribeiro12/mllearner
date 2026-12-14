@@ -1,0 +1,105 @@
+.model-view {
+  display: grid;
+  grid-template-columns: minmax(420px, 640px) minmax(300px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .model-view {
+    grid-template-columns: 1fr;
+  }
+}
+
+.architecture {
+  width: 100%;
+  height: auto;
+  background: #f3f8fc;
+  border: 1.5px solid #c9ddec;
+  border-radius: 18px;
+  padding: 8px;
+  box-sizing: border-box;
+  font-family: var(--font-sans);
+}
+.architecture .part {
+  cursor: zoom-in;
+  outline: none;
+}
+.architecture .part .box {
+  transition: filter 0.15s, stroke-width 0.15s;
+}
+.architecture .part:hover > .box,
+.architecture .part:focus-visible > .box {
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.18));
+  stroke-width: 2.5;
+}
+.architecture .part:focus-visible > .box {
+  stroke: #5b5bd6;
+}
+.architecture .box-title {
+  font-size: 14px;
+  font-weight: 650;
+}
+.architecture .box-sub {
+  font-size: 11.5px;
+  opacity: 0.8;
+}
+.architecture .wire {
+  fill: none;
+  stroke: #6b6b78;
+  stroke-width: 1.6;
+}
+.architecture .bar-label,
+.architecture .chip-text {
+  font: 12px var(--font-mono);
+}
+.architecture .bar-label {
+  fill: var(--ink);
+}
+.architecture .bar-value,
+.architecture .thumb-label,
+.architecture .lane-label {
+  font-size: 11px;
+  fill: var(--ink-2);
+}
+.architecture .lane-label {
+  font-style: italic;
+}
+.architecture .pulse {
+  fill: #d6604d;
+}
+
+.info-panel {
+  position: sticky;
+  top: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid #9cc3df;
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-x: auto;
+}
+.info-panel h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.info-panel p,
+.info-panel ul {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.info-panel ul {
+  padding-left: 18px;
+}
+.info-panel .neg {
+  color: #2166ac;
+  font-weight: 600;
+}
+.info-panel .pos {
+  color: #b2182b;
+  font-weight: 600;
+}

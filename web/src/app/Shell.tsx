@@ -1,0 +1,101 @@
+import { useEffect, useMemo } from 'react'
+import { useLocation } from 'react-router'
+import { KIND_COLORS } from '../components/colors'
+import { TokenChip } from '../components/TokenChip'
+import { encode, forward } from '../engine'
+import { getModule, ModuleHost } from '../modules'
+import { breadcrumbs, resolve } from '../modules/routes'
+import { useZoomTo } from '../modules/zoom/useZoomTo'
+import { ZoomStage } from '../modules/zoom/ZoomStage'
+import { useModelStore } from '../store/modelStore'
+import { useViewStore } from '../store/viewStore'
+import './app.css'
+
+/** Header (breadcrumbs, sentence, tokens) plus the current zoom level. */
+export function Shell() {
+  const { status, weights, sentences, error, load } = useModelStore()
+  const { sentenceIndex, setSentenceIndex, selectedToken, setSelectedToken } = useViewStore()
+  const { pathname } = useLocation()
+  const zoomTo = useZoomTo()
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const sentence = sentences[sentenceIndex]
+  const trace = useMemo(
+    () => (weights && sentence ? forward(weights, encode(sentence.text, weights.vocab)) : null),
+    [weights, sentence],
+  )
+
+  if (status === 'error') return <p className="page">Could not load the model: {error}</p>
+  if (!trace || !weights) return <p className="page">Loading the model…</p>
+
+  const nLayer = weights.config.n_layer
+  const here = resolve(pathname, nLayer)
+  const crumbs = breadcrumbs(pathname, nLayer)
+  const focus = selectedToken ?? trace.tokens.length - 1
+
+  return (
+    <div className="page">
+      <header className="app-header">
+        <div className="brand-row">
+          <span className="brand">LLM Zoom</span>
+          <nav aria-label="Zoom path" className="crumbs">
+            {crumbs.map((c, i) =>
+              i === crumbs.length - 1 ? (
+                <span key={c.path} aria-current="page" className="crumb current" style={{ color: KIND_COLORS[c.route.kind].ink }}>
+                  {c.title}
+                </span>
+              ) : (
+                <span key={c.path} className="crumb">
+                  <a
+                    href={c.path}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      zoomTo(c.path)
+                    }}
+                  >
+                    {c.title}
+                  </a>
+                  <span className="crumb-sep" aria-hidden>›</span>
+                </span>
+              ),
+            )}
+          </nav>
+        </div>
+        <div className="input-row">
+          <label>
+            Sentence{' '}
+            <select value={sentenceIndex} onChange={(e) => setSentenceIndex(Number(e.target.value))}>
+              {sentences.map((s, i) => (
+                <option key={s.text} value={i}>
+                  {s.text}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="token-row" role="group" aria-label="Tokens; click one to focus on it">
+            {trace.tokens.map((t, i) => (
+              <TokenChip key={i} token={t} position={i} selected={i === focus} onClick={() => setSelectedToken(i)} />
+            ))}
+          </div>
+        </div>
+      </header>
+
+      {here ? (
+        <ZoomStage key={pathname}>
+          <h1 className="view-title">{here.title}</h1>
+          <ModuleHost module={getModule(here.route.module)} trace={trace} scope={here.scope} />
+        </ZoomStage>
+      ) : (
+        <p>
+          Nothing at this zoom level.{' '}
+          <a href="/" onClick={(e) => (e.preventDefault(), zoomTo('/'))}>
+            Back to the model
+          </a>
+        </p>
+      )}
+    </div>
+  )
+}

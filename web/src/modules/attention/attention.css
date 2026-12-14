@@ -1,0 +1,43 @@
+.view-section h3 {
+  font-size: 14px;
+  margin: 18px 0 2px;
+  color: var(--ink);
+}
+.qkv {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.qkv-rows .eq {
+  margin: 4px 0;
+}
+.qkv-what {
+  max-width: 14em;
+  padding-top: 20px;
+}
+.attention-lines {
+  font-family: var(--font-mono);
+}
+.attention-lines .al-head {
+  font-size: 11px;
+  fill: var(--ink-2);
+  font-family: var(--font-sans);
+}
+.attention-lines .al-token {
+  font-size: 13px;
+}
+.attention-lines .al-weight {
+  font-size: 11px;
+  fill: var(--ink-2);
+}
+.attention-lines .al-query {
+  cursor: pointer;
+}
+.attention-lines .al-query.selected {
+  font-weight: 700;
+}
+.lines-help {
+  max-width: 30em;
+  line-height: 1.5;
+}
