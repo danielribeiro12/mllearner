@@ -216,8 +216,8 @@ Under `prefers-reduced-motion`, `TimelineControls` seeks instead of tweening.
 |---|---|
 | Residual highway | The stream is drawn continuously through both blocks; reads `*.residual` only |
 | `SublayerBranch` | One component for attention and MLP (copy → norm → f → add) |
-| Knockouts | Engine option `forward(w, ids, { ablate })` zeroes a head's output or a whole sublayer; golden ablation traces from PyTorch for 2 cases pass; a live next-token bar updates on toggle |
-| Edit-size meter | New traced events `block.b.{attn,mlp}.edit` (per-token L2 norm of the update), golden-tested, drawn per token |
+| Knockouts ✅ | Engine option `forward(w, ids, { knockouts })` zeroes a head's output, a whole sublayer or a skip; golden ablation traces from PyTorch for 2 cases pass; a live next-token bar updates on toggle |
+| Edit-size meter ✅ | New traced events `block.b.{attn,mlp}.edit_size` (per-token L2 norm of the update), golden-tested, drawn per token |
 | Cell provenance | Engine `provenance(event, index)` → input cells per op (index math only), unit-tested per op; hovering highlights the sources across grids |
 | Block picker | Switch block 0/1 from the block view; the URL updates |
 | Predict checkpoints | MDX `<Predict>` component; the answer is revealed by stepping the timeline; the result is saved in localStorage |
@@ -229,10 +229,10 @@ Under `prefers-reduced-motion`, `TimelineControls` seeks instead of tweening.
 |---|---|
 | `mlp` internals | Up (64-wide), GELU, down; GELU curve via d3-shape with the actual points marked |
 | Op math views | `op.layernorm` (needs new traced mean/var/centered/normed events), `op.softmax`, `op.gelu`, `op.add`, `op.embedding`, `op.dot`; each golden-tested where new events are added |
-| Sampling | Traced `sample.*` events (temperature, top-k, seeded draw); temperature/top-k sliders re-run the engine |
-| Multi-step generation | `loop` generates up to the context limit; one trace per step |
+| Sampling ✅ | Engine `sampleNext()` (was: traced `sample.*` events) (temperature, top-k, seeded draw); temperature/top-k sliders re-run the engine |
+| Multi-step generation ✅ | `/generate` generates up to the context limit; one trace per step |
 | Tokenizer level | Shows split → lookup → ids; unknown words visibly become `<unk>` |
-| Learner input | Free text, clamped to 16 tokens, with a warning for `<unk>` |
+| Learner input ✅ | Free text, clamped to 16 tokens, with a warning for `<unk>` |
 
 ### M4: Training mode
 
@@ -372,3 +372,25 @@ Decisions made here:
 - Display transforms (transposing Kᵀ for layout, top-k ordering, choosing a color range) live in
   `components/display.ts`. They reorder or scale traced values and never compute new ones.
 - The GELU curve is drawn from the real (before, after) pairs in the trace, not from a formula.
+
+## Experiments: input, generation, knockouts, logit lens
+
+Built after M1, pulling forward the parts of M2/M3 that let learners experiment:
+
+| Feature | Where | What it reads |
+|---|---|---|
+| Type your own sentence | Header text box, examples menu, clickable vocabulary | `tokenize()` (engine) reports `<unk>` words and words past the 16-token context |
+| Generate text | `/generate` (from the prediction box and the header) | `sampleNext()` (engine): temperature, top-k, a seeded draw `u`; the picked word is appended to the sentence, which reruns the model |
+| Knockouts | Switches on every branch and skip in the overview, per head in the attention view; header status with Restore all | `forward(w, ids, { knockouts })`; the header compares against a second, untouched run |
+| Follow a token | `/token` (header) | `*.stream_size`, `*.edit_size`, `lens.*.probs` for the focused token |
+
+Decisions made here:
+
+- Sampling is a pure engine function over the `unembed` row, not traced events: it has no PyTorch counterpart to
+  golden-test, so it is unit-tested instead (temperature 1 with every word kept equals the traced `probs`).
+- The sentence lives in the view store (not the URL). Generation appends to it, so every view follows the text.
+- A knockout replaces the unit's tensor with zeros (`op: "ablate"`), not its mean. Units: each head, each sublayer
+  branch, each skip connection.
+- The logit lens reuses the trained final LayerNorm and unembedding. On "the mouse ate the" it shows the guess
+  jumping from adjectives to "cheese" at block 1's attention; switching off head 1 there drops "cheese" from 53% to
+  under 1%.
