@@ -1,0 +1,62 @@
+[
+ {
+  "file": "00-the-cat-sat-on-the.json",
+  "text": "the cat sat on the",
+  "tokens": [
+   "<bos>",
+   "the",
+   "cat",
+   "sat",
+   "on",
+   "the"
+  ]
+ },
+ {
+  "file": "01-a-dog-saw-the-cat.json",
+  "text": "a dog saw the cat .",
+  "tokens": [
+   "<bos>",
+   "a",
+   "dog",
+   "saw",
+   "the",
+   "cat",
+   "."
+  ]
+ },
+ {
+  "file": "02-the-big-dog-chased-the-small.json",
+  "text": "the big dog chased the small",
+  "tokens": [
+   "<bos>",
+   "the",
+   "big",
+   "dog",
+   "chased",
+   "the",
+   "small"
+  ]
+ },
+ {
+  "file": "03-the-mouse-ate-the.json",
+  "text": "the mouse ate the",
+  "tokens": [
+   "<bos>",
+   "the",
+   "mouse",
+   "ate",
+   "the"
+  ]
+ },
+ {
+  "file": "04-the-cat-chased-the.json",
+  "text": "the cat chased the",
+  "tokens": [
+   "<bos>",
+   "the",
+   "cat",
+   "chased",
+   "the"
+  ]
+ }
+]
