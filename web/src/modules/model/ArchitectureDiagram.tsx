@@ -23,10 +23,9 @@ const PLUS_R = 11
 
 interface DiagramProps {
   trace: Trace
-  onHover(part: Part): void
 }
 
-function PartG({ part, onHover, children }: { part: Part; onHover(p: Part): void; children: ReactNode }) {
+function PartG({ part, children }: { part: Part; children: ReactNode }) {
   const zoomTo = useZoomTo()
   const go = (e: MouseEvent<SVGGElement> | KeyboardEvent<SVGGElement>) => zoomTo(part.to, e.currentTarget, part.kind)
   return (
@@ -36,8 +35,6 @@ function PartG({ part, onHover, children }: { part: Part; onHover(p: Part): void
       tabIndex={0}
       role="link"
       aria-label={`${part.title}. Zoom in.`}
-      onMouseEnter={() => onHover(part)}
-      onFocus={() => onHover(part)}
       onClick={go}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -95,7 +92,7 @@ function Thumb({ trace, id, x, y, maxH, flow }: { trace: Trace; id: string; x: n
 }
 
 /** The GPT architecture, drawn like a textbook diagram, with real data in every box. */
-export function ArchitectureDiagram({ trace, onHover }: DiagramProps) {
+export function ArchitectureDiagram({ trace }: DiagramProps) {
   const nLayer = layerCount(trace.events.keys())
   const parts = modelParts(nLayer)
   const T = trace.tokens.length
@@ -144,7 +141,7 @@ export function ArchitectureDiagram({ trace, onHover }: DiagramProps) {
       </defs>
 
       {/* Prediction */}
-      <PartG part={parts.predict} onHover={onHover}>
+      <PartG part={parts.predict}>
         <rect className="box" x={20} y={predY} width={600} height={PRED_H} rx={12} fill={KIND_COLORS.out.bg} stroke={KIND_COLORS.out.border} strokeWidth={1.5} />
         <text x={36} y={predY + 24} className="box-title" fill={KIND_COLORS.out.ink}>
           Next-token prediction
@@ -172,7 +169,7 @@ export function ArchitectureDiagram({ trace, onHover }: DiagramProps) {
       <Wire d={`M${LANE} ${outY}V${predY + PRED_H + 2}`} flow="predict" />
 
       {/* Output layer */}
-      <PartG part={parts.output} onHover={onHover}>
+      <PartG part={parts.output}>
         <Box x={BX} y={outY} w={BW} h={OUT_H} part={parts.output} />
       </PartG>
       <Thumb trace={trace} id="unembed" x={BX + BW + 24} y={outY + OUT_H / 2} maxH={OUT_H - 6} flow="output" />
@@ -182,7 +179,7 @@ export function ArchitectureDiagram({ trace, onHover }: DiagramProps) {
       <Wire d={`M${LANE} ${normY}V${outY + OUT_H + 2}`} flow="output" />
 
       {/* Final norm */}
-      <PartG part={parts.finalNorm} onHover={onHover}>
+      <PartG part={parts.finalNorm}>
         <Box x={BX} y={normY} w={BW} h={NORM_H} part={parts.finalNorm} />
       </PartG>
       <Thumb trace={trace} id="final.norm" x={BX + BW + 24} y={normY + NORM_H / 2} maxH={NORM_H - 4} flow="final" />
@@ -196,7 +193,7 @@ export function ArchitectureDiagram({ trace, onHover }: DiagramProps) {
         ]
         return (
           <g key={b}>
-            <PartG part={p.card} onHover={onHover}>
+            <PartG part={p.card}>
               <rect className="box card" x={20} y={by} width={600} height={CARD_H} rx={16} fill={KIND_COLORS.block.bg} stroke={KIND_COLORS.block.border} strokeWidth={1.5} />
               <text x={LANE + 18} y={by + 22} className="box-title" fill={KIND_COLORS.block.ink}>
                 Transformer block {b + 1}
@@ -208,11 +205,11 @@ export function ArchitectureDiagram({ trace, onHover }: DiagramProps) {
             {rows.map(({ rowY, norm, f, fId }) => (
               <g key={f.id}>
                 <Wire d={`M${LANE} ${rowY + 30}H210V${rowY}H226`} flow={f.flow} />
-                <PartG part={norm} onHover={onHover}>
+                <PartG part={norm}>
                   <Box x={228} y={rowY - 20} w={96} h={40} part={norm} />
                 </PartG>
                 <Wire d={`M324 ${rowY}H342`} flow={f.flow} />
-                <PartG part={f} onHover={onHover}>
+                <PartG part={f}>
                   <Box x={344} y={rowY - 28} w={260} h={56} part={f}>
                     <Thumb trace={trace} id={fId} x={604 - 58} y={rowY} maxH={48} />
                   </Box>
@@ -233,7 +230,7 @@ export function ArchitectureDiagram({ trace, onHover }: DiagramProps) {
       {lane.map((node, i) => (
         <Plus key={i} cx={LANE} cy={node.y} flow={node.flow} />
       ))}
-      <PartG part={parts.embSum} onHover={onHover}>
+      <PartG part={parts.embSum}>
         <circle cx={LANE} cy={plusY} r={PLUS_R + 4} fill="transparent" />
       </PartG>
       <text x={LANE - 18} y={blockY[0] + CARD_H + 18} className="lane-label" textAnchor="end" data-flow="embed">
@@ -242,13 +239,13 @@ export function ArchitectureDiagram({ trace, onHover }: DiagramProps) {
 
       {/* Embeddings */}
       <Wire d={`M${LANE} ${embY}V${plusY + PLUS_R + 2}`} flow="embed" />
-      <PartG part={parts.tokEmb} onHover={onHover}>
+      <PartG part={parts.tokEmb}>
         <Box x={BX} y={embY} w={BW} h={EMB_H} part={parts.tokEmb}>
           <Thumb trace={trace} id="embed.tok" x={BX + BW - 58} y={embY + EMB_H / 2} maxH={EMB_H - 8} />
         </Box>
       </PartG>
       <Wire d={`M480 ${embY}V${plusY}H${LANE + PLUS_R + 2}`} flow="embed" />
-      <PartG part={parts.posEmb} onHover={onHover}>
+      <PartG part={parts.posEmb}>
         <Box x={360} y={embY} w={244} h={EMB_H} part={parts.posEmb}>
           <Thumb trace={trace} id="embed.pos" x={604 - 58} y={embY + EMB_H / 2} maxH={EMB_H - 8} />
         </Box>
@@ -256,7 +253,7 @@ export function ArchitectureDiagram({ trace, onHover }: DiagramProps) {
 
       {/* Input tokens */}
       <Wire d={`M${LANE} ${tokY}V${embY + EMB_H + 2}`} flow="input" />
-      <PartG part={parts.tokens} onHover={onHover}>
+      <PartG part={parts.tokens}>
         {chips.map(({ tok, i, x, w }) => (
           <g key={i}>
             <rect x={x} y={tokY} width={w} height={TOK_H - 6} rx={5} fill={tokenColor(i, 'tint')} stroke={tokenColor(i)} />

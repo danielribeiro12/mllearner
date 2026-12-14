@@ -319,7 +319,7 @@ Routes (`web/src/modules/routes.ts`; block numbers are 1-based in URLs, 0-based 
 
 | URL | Module | Scope | Shows |
 |---|---|---|---|
-| `/` | `model` | `` | Architecture diagram: tokens → embeddings → blocks (LayerNorm → attention → ⊕, LayerNorm → FFN → ⊕ on the residual lane) → final norm → output → top-4 prediction. Each box has a thumbnail of its real output; hover shows the full matrix in a side panel; click zooms. ▶ lights up the forward pass bottom to top |
+| `/` | `model` | `` | Architecture diagram: tokens → embeddings → blocks (LayerNorm → attention → ⊕, LayerNorm → FFN → ⊕ on the residual lane) → final norm → output → top-4 prediction. Each box has a thumbnail of its real output; click zooms (no hover panel: hovering only highlights the box). ▶ lights up the forward pass bottom to top |
 | `/embed` | `embed` | `embed` | Vocabulary table with the used rows outlined → token vectors; position table → position vectors; sum |
 | `/block/:b` | `block` | `block.{b-1}` | Both sublayers as matrix flows with a measured skip-connection arc; LayerNorm, attention and FFN boxes zoom further |
 | `/block/:b/attention` | `attention` | `block.{b-1}.attn` | X × W_Q/K/V = Q/K/V; per head: Q·Kᵀ = scores → scaled → masked → weights, token-to-token attention lines, weights × V; concat × W_O |
