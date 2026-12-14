@@ -1,4 +1,6 @@
 import { create } from 'zustand'
+import type { SampleSettings } from '../engine'
+import { useModelStore } from './modelStore'
 
 /** Where a zoom started, so the next view can grow out of the clicked box. */
 export interface ZoomOrigin {
@@ -14,6 +16,8 @@ interface ViewState {
   /** Token position in focus; null means the last token (the one being predicted from). */
   selectedToken: number | null
   zoom: ZoomOrigin | null
+  sampling: SampleSettings
+  setSampling(s: Partial<SampleSettings>): void
   setText(text: string): void
   setSelectedToken(t: number | null): void
   setZoom(z: ZoomOrigin | null): void
@@ -23,7 +27,16 @@ export const useViewStore = create<ViewState>((set) => ({
   text: null,
   selectedToken: null,
   zoom: null,
+  sampling: { temperature: 1, topK: 0 },
+  setSampling: (s) => set((state) => ({ sampling: { ...state.sampling, ...s } })),
   setText: (text) => set({ text, selectedToken: null }),
   setSelectedToken: (selectedToken) => set({ selectedToken }),
   setZoom: (zoom) => set({ zoom }),
 }))
+
+/** The sentence in use: what the learner typed, or the first example until they type. */
+export function useSentenceText(): string {
+  const typed = useViewStore((s) => s.text)
+  const first = useModelStore((s) => s.sentences[0]?.text)
+  return typed ?? first ?? ''
+}

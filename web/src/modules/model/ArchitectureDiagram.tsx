@@ -149,6 +149,9 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
         <text x={604} y={predY + 24} className="box-sub" textAnchor="end" fill={KIND_COLORS.out.ink}>
           after “{trace.tokens[last]}”
         </text>
+        <text x={604} y={predY + PRED_H - 12} className="box-sub" textAnchor="end" fill={KIND_COLORS.out.ink}>
+          generate text ›
+        </text>
         {best.map((v, k) => {
           const by = predY + 38 + k * 17
           const w = probs[v] * 330

@@ -59,7 +59,7 @@ export function modelParts(nLayer: number) {
       id: 'output', kind: 'out', title: 'Output layer', sub: 'unembedding 16 → 56', to: paths.output, tensor: 'unembed', flow: 'output',
     },
     predict: {
-      id: 'predict', kind: 'out', title: 'Next-token prediction', sub: 'softmax', to: paths.output, tensor: 'probs', flow: 'predict',
+      id: 'predict', kind: 'out', title: 'Next-token prediction', sub: 'softmax', to: paths.generate, tensor: 'probs', flow: 'predict',
     },
   } satisfies Record<string, Part | ReturnType<typeof block>[]>
 }

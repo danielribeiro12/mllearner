@@ -10,14 +10,15 @@ import { opTitle } from '../modules/op/opInfo'
 import { useZoomTo } from '../modules/zoom/useZoomTo'
 import { ZoomStage } from '../modules/zoom/ZoomStage'
 import { useModelStore } from '../store/modelStore'
-import { useViewStore } from '../store/viewStore'
+import { useSentenceText, useViewStore } from '../store/viewStore'
 import { SentenceInput } from './SentenceInput'
 import './app.css'
 
 /** Header (breadcrumbs, sentence, tokens) plus the current zoom level. */
 export function Shell() {
   const { status, weights, sentences, error, load } = useModelStore()
-  const { text: typed, setText, selectedToken, setSelectedToken } = useViewStore()
+  const { setText, selectedToken, setSelectedToken } = useViewStore()
+  const text = useSentenceText()
   const { pathname } = useLocation()
   const zoomTo = useZoomTo()
 
@@ -25,7 +26,6 @@ export function Shell() {
     void load()
   }, [load])
 
-  const text = typed ?? sentences[0]?.text ?? ''
   const tokenized = useMemo(
     () => (weights ? tokenize(text, weights.vocab, weights.config.block_size) : null),
     [weights, text],

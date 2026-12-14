@@ -41,6 +41,7 @@ export const ROUTES: ZoomRoute[] = [
   },
   { path: '/final-norm', module: 'layernorm', kind: 'norm', title: () => 'Final LayerNorm', scope: () => 'final.norm' },
   { path: '/output', module: 'output', kind: 'out', title: () => 'Output layer', scope: () => '' },
+  { path: '/generate', module: 'generate', kind: 'out', title: () => 'Generate text', scope: () => '' },
 ]
 
 /** URL builders; block indices are 0-based like trace scopes. */
@@ -53,6 +54,7 @@ export const paths = {
   norm: (b: number, which: 'attn' | 'mlp') => `/block/${b + 1}/norm/${which}`,
   finalNorm: '/final-norm',
   output: '/output',
+  generate: '/generate',
   /** An op view under the current view; `event` is relative to that view's scope. */
   op: (viewPath: string, event: string) => `${viewPath.replace(/\/+$/, '')}/op/${event}`,
 }
