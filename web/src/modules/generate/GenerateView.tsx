@@ -35,7 +35,7 @@ export function GenerateView({ trace }: VizProps) {
         title="Write one word at a time"
         intro="A GPT model only ever predicts the next word. To write more, pick a word from its probabilities, add it to the text and run the whole model again."
       >
-        <LoopDiagram phase={g.pending ? 'pick' : 'predict'} />
+        <LoopDiagram phase={g.pending ? 'pick' : 'predict'} n={trace.tokens.length} run={trace.ids.join(',')} />
         <div className="gen-sentence" aria-live="polite">
           {trace.tokens.map((t, i) => (
             <TokenChip key={i} token={t} position={i} />

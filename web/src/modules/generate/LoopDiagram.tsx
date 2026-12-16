@@ -1,4 +1,7 @@
-import type { MouseEvent } from 'react'
+import { useLayoutEffect, useRef, type MouseEvent } from 'react'
+import { FlowDots } from '../../components/FlowDots'
+import { usePrefersReducedMotion } from '../../components/usePrefersReducedMotion'
+import { flowTimeline } from '../shared/flowTimeline'
 import { KIND_COLORS, type Kind } from '../../components/colors'
 import { useZoomTo } from '../zoom/useZoomTo'
 
@@ -15,27 +18,50 @@ const H = 54
 const GAP = 46
 const Y = 16
 
-/** The generate loop as boxes and arrows; the active phase is lit. */
-export function LoopDiagram({ phase }: { phase: LoopPhase }) {
+/**
+ * The generate loop as boxes and arrows; the active phase is lit. Data packets
+ * (one per token) run text → model → probabilities after each run, and
+ * probabilities → pick → back to the text when a word is picked.
+ */
+export function LoopDiagram({ phase, n, run }: { phase: LoopPhase; n: number; run: string }) {
   const zoomTo = useZoomTo()
+  const svg = useRef<SVGSVGElement>(null)
+  const reduced = usePrefersReducedMotion()
+
+  useLayoutEffect(() => {
+    if (reduced || !svg.current) return
+    const tl = flowTimeline(svg.current, [{ step: phase, label: phase }])
+    tl.play(0)
+    return () => {
+      tl.progress(1).kill()
+    }
+  }, [phase, run, reduced])
+
   const width = STAGES.length * W + (STAGES.length - 1) * GAP
   const x = (i: number) => i * (W + GAP)
   const backY = Y + H + 34
   return (
-    <svg className="loop-diagram" viewBox={`-4 0 ${width + 8} ${backY + 14}`} role="img" aria-label="The generate loop">
+    <svg ref={svg} className="loop-diagram" viewBox={`-4 0 ${width + 8} ${backY + 14}`} role="img" aria-label="The generate loop">
       <defs>
         <marker id="loop-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
           <path d="M0,0 L10,5 L0,10 z" fill="#6b6b78" />
         </marker>
       </defs>
-      {STAGES.slice(1).map((_, i) => (
-        <line key={i} className="loop-wire" x1={x(i) + W} y1={Y + H / 2} x2={x(i + 1) - 3} y2={Y + H / 2} markerEnd="url(#loop-arrow)" />
-      ))}
+      {STAGES.slice(1).map((_, i) => {
+        const d = `M${x(i) + W} ${Y + H / 2}H${x(i + 1) - 3}`
+        return (
+          <g key={i}>
+            <path className="loop-wire" d={d} markerEnd="url(#loop-arrow)" />
+            <FlowDots d={d} n={n} flow={i < 2 ? 'predict' : 'pick'} order={i < 2 ? i : 0} />
+          </g>
+        )
+      })}
       <path
         className={phase === 'pick' ? 'loop-wire back active' : 'loop-wire back'}
         d={`M${x(3) + W / 2},${Y + H} V${backY} H${x(0) + W / 2} V${Y + H + 3}`}
         markerEnd="url(#loop-arrow)"
       />
+      <FlowDots d={`M${x(3) + W / 2},${Y + H} V${backY} H${x(0) + W / 2} V${Y + H + 3}`} n={n} flow="pick" order={1} />
       <text className="loop-back-label" x={(x(0) + x(3) + W) / 2} y={backY - 6} textAnchor="middle">
         append the word, then run the model again
       </text>

@@ -53,7 +53,7 @@ export function useGeneration({ trace, settings, text, setText, maxTokens, reduc
         setPending(null)
         if (word === STOP) setAuto(false)
       },
-      reduced ? 200 : 1100,
+      reduced ? 200 : 1500,
     )
   }, [canPick, trace, settings, random, text, picks, setText, reduced])
 
