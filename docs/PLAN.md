@@ -200,7 +200,7 @@ Under `prefers-reduced-motion`, `TimelineControls` seeks instead of tweening.
 |---|---|
 | Route resolver | Path ↔ `[(module, scope)]`, round-trip unit tests for every M1 path; unknown paths show a 404 with a link up |
 | Breadcrumbs | Built from the resolved path; each crumb is a link; the browser back button walks back up |
-| Zoom morph | Clicking a `data-zoom` box grows it into the next level with GSAP Flip, and the reverse on back; instant under reduced motion |
+| Zoom morph | Clicking a `data-zoom-to` box flies a camera into it (see "Camera zoom"), and the reverse on back; instant under reduced motion |
 | `loop` module | Tokens → black box → top-5 next-token bars from `probs` → append; timeline steps through one generation step |
 | `stack` module | Embedding, 2 block slabs, final norm, unembed, on a horizontal residual highway colored per token |
 | `block` module (basic) | Highway + two `SublayerBranch` instances; attention box zooms in |
@@ -343,7 +343,7 @@ Routes (`web/src/modules/routes.ts`; block numbers are 1-based in URLs, 0-based 
 | `/output` | `output` | `` | Final vectors × W_out = logits → softmax → probabilities; top-10 next words for any position |
 
 Navigation: breadcrumbs come from the resolvable prefixes of the URL. `useZoomTo` records the clicked box's rectangle,
-and `ZoomStage` grows a panel in that box's color into the new view (zooming out fades in instead). There is no
+and the camera flies into it (see "Camera zoom"). There is no
 animation on a fresh page load or with reduced motion. Clicking a token chip in the header focuses that token in
 every view that shows a single token.
 
@@ -441,3 +441,22 @@ Decisions made here:
   draws zero-length dashes.
 - No autoplay: the finished picture shows until the learner asks for the animation.
 - One dot per token rather than one per vector element: it keeps the token hue rule and stays readable at 16 tokens.
+
+## Camera zoom
+
+Every view is a box inside its parent, and navigating flies a camera between them (`modules/zoom/Camera.tsx`). This
+replaces `ZoomStage`'s colored panel.
+
+- **Zooming in** (a click, or a URL inside the current one): the old view stays mounted, frozen in a window below the
+  header, and scales up around the clicked box while the new view grows out of it, clipped to the box until the camera
+  lands. The zoom rate is geometric, so the flight feels steady, and both views are placed from one box rect at every
+  frame (`flight.ts`, tested), so the new view stays glued inside the box.
+- **Zooming out** (breadcrumbs, back): the reverse. The parent is scrolled so the box the camera lands on sits
+  mid-window.
+- **Finding the box:** every zoom link carries `data-zoom-to="<path>"`. A click passes its own rect; back, forward
+  and breadcrumbs pick the deepest `data-zoom-to` on screen that leads toward the destination.
+- **No box between the views** (Follow a token, Generate text): a short cross-fade. Reduced motion: instant.
+- Views that measure their layout (the block's skip arc) divide screen rects by the in-flight scale.
+- Decision: the camera uses CSS transforms on the two live views, not GSAP Flip, because the two views are different
+  DOM trees, so there is no shared element for Flip to morph. Browser scroll restoration is off; the camera owns
+  scrolling.

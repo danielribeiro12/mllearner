@@ -1,22 +1,21 @@
 import { useCallback } from 'react'
 import { useNavigate } from 'react-router'
-import { KIND_COLORS, type Kind } from '../../components/colors'
 import { useViewStore } from '../../store/viewStore'
 
 /**
- * Navigate to a zoom level. Given the clicked element, the next view grows out
- * of it; without one, the move animates as a zoom out.
+ * Navigate to a zoom level. Given the clicked element, the camera flies into
+ * it; without one, the camera finds the way from the boxes on screen.
  */
 export function useZoomTo() {
   const navigate = useNavigate()
   const setZoom = useViewStore((s) => s.setZoom)
   return useCallback(
-    (to: string, from?: Element | null, kind: Kind = 'model') => {
+    (to: string, from?: Element | null) => {
       if (from) {
         const r = from.getBoundingClientRect()
-        setZoom({ dir: 'in', rect: { x: r.left, y: r.top, width: r.width, height: r.height }, color: KIND_COLORS[kind].bg })
+        setZoom({ rect: { x: r.left, y: r.top, width: r.width, height: r.height } })
       } else {
-        setZoom({ dir: 'out' })
+        setZoom(null)
       }
       navigate(to)
     },

@@ -34,10 +34,11 @@ const TokenCount = createContext(0)
 
 function PartG({ part, order, children }: { part: Part; order?: number; children: ReactNode }) {
   const zoomTo = useZoomTo()
-  const go = (e: MouseEvent<SVGGElement> | KeyboardEvent<SVGGElement>) => zoomTo(part.to, e.currentTarget, part.kind)
+  const go = (e: MouseEvent<SVGGElement> | KeyboardEvent<SVGGElement>) => zoomTo(part.to, e.currentTarget)
   return (
     <g
       className="part"
+      data-zoom-to={part.to}
       data-flow={part.flow}
       data-order={order}
       tabIndex={0}

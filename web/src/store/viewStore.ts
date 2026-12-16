@@ -2,11 +2,9 @@ import { create } from 'zustand'
 import type { SampleSettings } from '../engine'
 import { useModelStore } from './modelStore'
 
-/** Where a zoom started, so the next view can grow out of the clicked box. */
+/** The box a zoom started from, so the camera can fly into it. */
 export interface ZoomOrigin {
-  dir: 'in' | 'out'
-  rect?: { x: number; y: number; width: number; height: number }
-  color?: string
+  rect: { x: number; y: number; width: number; height: number }
 }
 
 /** What the learner is looking at. The zoom path itself lives in the URL. */

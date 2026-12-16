@@ -27,6 +27,7 @@ export function Ladder({ stops, vocab, answer }: { stops: Stop[]; vocab: readonl
             <td>
               <a
                 href={s.path}
+                data-zoom-to={s.path}
                 onClick={(e: MouseEvent<HTMLAnchorElement>) => {
                   e.preventDefault()
                   zoomTo(s.path, e.currentTarget)

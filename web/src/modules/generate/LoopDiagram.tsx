@@ -72,9 +72,9 @@ export function LoopDiagram({ phase, n, run }: { phase: LoopPhase; n: number; ru
       {STAGES.map((s, i) => {
         const c = KIND_COLORS[s.kind]
         const lit = s.phase === phase && (phase === 'pick' ? s.id === 'pick' : true)
-        const go = (e: MouseEvent<SVGGElement>) => s.to && zoomTo(s.to, e.currentTarget, s.kind)
+        const go = (e: MouseEvent<SVGGElement>) => s.to && zoomTo(s.to, e.currentTarget)
         return (
-          <g key={s.id} className={s.to ? 'loop-stage link' : 'loop-stage'} onClick={go} role={s.to ? 'link' : undefined}>
+          <g key={s.id} data-zoom-to={s.to} className={s.to ? 'loop-stage link' : 'loop-stage'} onClick={go} role={s.to ? 'link' : undefined}>
             <rect
               x={x(i)}
               y={Y}

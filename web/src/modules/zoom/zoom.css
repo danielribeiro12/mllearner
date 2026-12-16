@@ -1,16 +1,16 @@
-.zoom-stage {
-  position: relative;
-}
-.zoom-ghost {
-  display: none;
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 20;
-  border-radius: 14px;
+.camera.flying {
   pointer-events: none;
 }
-
+.camera-layer {
+  position: relative;
+}
+.camera-content {
+  will-change: auto;
+}
+/* A deeper view in flight: a card the size of the box it grows from. */
+.camera-child {
+  background: #f6f7fa;
+}
 .zoom-box {
   display: inline-flex;
   flex-direction: column;

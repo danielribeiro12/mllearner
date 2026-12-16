@@ -12,13 +12,15 @@ export function OpLink({ event, children, note }: { event: string; children: Rea
   const { pathname } = useLocation()
   const zoomTo = useZoomTo()
   const ref = useRef<HTMLButtonElement>(null)
+  const to = paths.op(pathname, event)
   return (
     <button
       type="button"
       ref={ref}
       className="sym op-link"
       title="Zoom into this operation"
-      onClick={() => zoomTo(paths.op(pathname, event), ref.current, 'op')}
+      data-zoom-to={to}
+      onClick={() => zoomTo(to, ref.current)}
     >
       <span className="sym-glyph">{children}</span>
       {note && <span className="sym-note">{note}</span>}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useLocation } from 'react-router'
 import { KIND_COLORS } from '../components/colors'
 import { TokenChip } from '../components/TokenChip'
@@ -10,7 +10,7 @@ import { getModule, ModuleHost } from '../modules'
 import { breadcrumbs, paths, resolve } from '../modules/routes'
 import { opTitle } from '../modules/op/opInfo'
 import { useZoomTo } from '../modules/zoom/useZoomTo'
-import { ZoomStage } from '../modules/zoom/ZoomStage'
+import { Camera } from '../modules/zoom/Camera'
 import { useModelStore } from '../store/modelStore'
 import { useSentenceText, useViewStore } from '../store/viewStore'
 import { KnockoutStatus } from './KnockoutStatus'
@@ -24,6 +24,7 @@ export function Shell() {
   const text = useSentenceText()
   const { pathname } = useLocation()
   const zoomTo = useZoomTo()
+  const header = useRef<HTMLElement>(null)
 
   useEffect(() => {
     void load()
@@ -55,7 +56,7 @@ export function Shell() {
     <TraceContext.Provider value={trace}>
       <BaselineContext.Provider value={knockouts.length ? baseline : null}>
         <div className="page">
-          <header className="app-header">
+          <header className="app-header" ref={header}>
             <div className="brand-row">
               <span className="brand">LLM Zoom</span>
               <nav aria-label="Zoom path" className="crumbs">
@@ -120,11 +121,11 @@ export function Shell() {
           </header>
   
           {here ? (
-            <ZoomStage key={pathname}>
+            <Camera viewKey={pathname} header={header}>
               <h1 className="view-title">{opEvent ? `${opTitle(opEvent)}: ${here.title}` : here.title}</h1>
               {lesson && <LessonCard id={lesson.id} title={lesson.title} Content={lesson.Content} />}
               <ModuleHost module={getModule(here.route.module)} trace={trace} scope={here.scope} />
-            </ZoomStage>
+            </Camera>
           ) : (
             <p>
               Nothing at this zoom level.{' '}

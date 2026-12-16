@@ -28,11 +28,13 @@ export function SkipArc({ container, from, to, n, flow, order }: SkipArcProps) {
       const c = box.getBoundingClientRect()
       const a = from.current.getBoundingClientRect()
       const b = to.current.getBoundingClientRect()
+      // Screen rects shrink with any zoom in flight; layout units don't.
+      const k = box.offsetWidth ? c.width / box.offsetWidth : 1
       setGeo({
-        x1: a.left + a.width / 2 - c.left + box.scrollLeft,
-        y1: a.top - c.top,
-        x2: b.left + b.width / 2 - c.left + box.scrollLeft,
-        y2: b.top - c.top,
+        x1: (a.left + a.width / 2 - c.left) / k + box.scrollLeft,
+        y1: (a.top - c.top) / k,
+        x2: (b.left + b.width / 2 - c.left) / k + box.scrollLeft,
+        y2: (b.top - c.top) / k,
       })
     }
     measure()

@@ -18,7 +18,7 @@ export function ZoomBox({ kind, title, subtitle, to, children }: ZoomBoxProps) {
   const c = KIND_COLORS[kind]
   const style = { '--kind-bg': c.bg, '--kind-border': c.border, '--kind-ink': c.ink } as CSSProperties
   return (
-    <button type="button" ref={ref} className="zoom-box" style={style} onClick={() => zoomTo(to, ref.current, kind)}>
+    <button type="button" ref={ref} className="zoom-box" style={style} data-zoom-to={to} onClick={() => zoomTo(to, ref.current)}>
       <span className="zoom-box-title">{title}</span>
       {subtitle && <span className="zoom-box-sub">{subtitle}</span>}
       {children}
