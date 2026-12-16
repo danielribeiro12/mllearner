@@ -12,7 +12,7 @@
   pointer-events: none;
   overflow: visible;
 }
-.skip-arc path {
+.skip-arc > path {
   fill: none;
   stroke: #c0569b;
   stroke-width: 2;

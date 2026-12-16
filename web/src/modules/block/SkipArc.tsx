@@ -1,11 +1,22 @@
 import { useEffect, useState, type RefObject } from 'react'
+import { FlowDots } from '../../components/FlowDots'
 
 /**
  * Draws the residual (skip) connection over a sublayer row: from the top of
  * the input grid, over the branch, down into the ⊕. Measured from the DOM so
  * it follows the layout.
  */
-export function SkipArc({ container, from, to }: { container: RefObject<HTMLElement | null>; from: RefObject<HTMLElement | null>; to: RefObject<HTMLElement | null> }) {
+interface SkipArcProps {
+  container: RefObject<HTMLElement | null>
+  from: RefObject<HTMLElement | null>
+  to: RefObject<HTMLElement | null>
+  /** Data packets (one per token) for a flow timeline. */
+  n: number
+  flow?: string
+  order?: number
+}
+
+export function SkipArc({ container, from, to, n, flow, order }: SkipArcProps) {
   const [geo, setGeo] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
 
   // A passive effect: the container is our parent, and parent refs attach after child layout effects.
@@ -40,6 +51,7 @@ export function SkipArc({ container, from, to }: { container: RefObject<HTMLElem
         </marker>
       </defs>
       <path d={`M${geo.x1} ${geo.y1 - 4}V${top}H${geo.x2}V${geo.y2 - 4}`} markerEnd="url(#skip-arrow)" />
+      <FlowDots d={`M${geo.x1} ${geo.y1 - 4}V${top}H${geo.x2}V${geo.y2 - 4}`} n={n} flow={flow} order={order} />
       <text x={(geo.x1 + geo.x2) / 2} y={top - 5} textAnchor="middle">
         residual (skip) connection: the input is added back unchanged
       </text>

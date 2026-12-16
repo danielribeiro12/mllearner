@@ -1,4 +1,4 @@
-import { revealTimeline } from '../shared/reveal'
+import { flowTimeline } from '../shared/flowTimeline'
 import type { VizModule } from '../types'
 import { BlockView } from './BlockView'
 
@@ -9,7 +9,7 @@ export const blockModule: VizModule = {
   scopes: ['attn.norm', 'attn.proj', 'attn.residual', 'mlp.norm', 'mlp.down', 'mlp.residual'],
   Component: BlockView,
   timeline: ({ root }) =>
-    revealTimeline(root, [
+    flowTimeline(root, [
       { step: 'attn', label: 'attention sublayer' },
       { step: 'mlp', label: 'feed-forward sublayer' },
     ]),

@@ -4,7 +4,8 @@ import { maxAbsFinite } from '../../components/colors'
 import { TensorGrid } from '../../components/TensorGrid'
 import type { Trace } from '../../engine'
 import { blockOf, paths } from '../routes'
-import { Section, Sym } from '../shared/Eq'
+import { Section } from '../shared/Eq'
+import { FlowArrow } from '../shared/FlowArrow'
 import { OpLink } from '../shared/OpLink'
 import type { VizProps } from '../types'
 import { ZoomBox } from '../zoom/ZoomBox'
@@ -35,6 +36,7 @@ function SublayerRow({ trace, s }: { trace: Trace; s: Sublayer }) {
   const plus = useRef<HTMLSpanElement>(null)
   const x = trace.get(s.input)
   const out = trace.get(s.out)
+  const n = trace.tokens.length
   // The stream before and after share a scale so the change is visible.
   const streamMax = Math.max(maxAbsFinite(x.data), maxAbsFinite(out.data))
   const grid = (id: string, label: string, maxAbs?: number, tokens = false) => {
@@ -44,20 +46,33 @@ function SublayerRow({ trace, s }: { trace: Trace; s: Sublayer }) {
   return (
     <Section n={s.n} step={s.step} title={s.title} intro={s.intro}>
       <div className="sublayer" ref={row}>
-        <SkipArc container={row} from={start} to={plus} />
-        <div ref={start}>{grid(s.input, 'Stream in', streamMax, true)}</div>
-        <Sym>→</Sym>
-        <ZoomBox kind="norm" title="LayerNorm" subtitle="normalize each row" to={s.normTo} />
-        <Sym>→</Sym>
-        {grid(s.norm, 'Normalized')}
-        <Sym>→</Sym>
-        <ZoomBox kind={s.fKind} title={s.fTitle} subtitle={s.fSub} to={s.fTo} />
-        <Sym>→</Sym>
-        {grid(s.f, 'Update')}
-        <span ref={plus} className="sublayer-plus">
+        {/* Data flow order: stream in → LayerNorm → normalized → f → update → ⊕ (with the skip copy) → stream out */}
+        <SkipArc container={row} from={start} to={plus} n={n} flow={s.step} order={1} />
+        <div ref={start} data-flow={s.step} data-order={0}>
+          {grid(s.input, 'Stream in', streamMax, true)}
+        </div>
+        <FlowArrow n={n} flow={s.step} order={1} />
+        <span className="flow-flash" data-flow={s.step} data-order={2} data-flash>
+          <ZoomBox kind="norm" title="LayerNorm" subtitle="normalize each row" to={s.normTo} />
+        </span>
+        <FlowArrow n={n} flow={s.step} order={2} />
+        <div data-flow={s.step} data-order={3}>
+          {grid(s.norm, 'Normalized')}
+        </div>
+        <FlowArrow n={n} flow={s.step} order={3} />
+        <span className="flow-flash" data-flow={s.step} data-order={4} data-flash>
+          <ZoomBox kind={s.fKind} title={s.fTitle} subtitle={s.fSub} to={s.fTo} />
+        </span>
+        <FlowArrow n={n} flow={s.step} order={4} />
+        <div data-flow={s.step} data-order={5}>
+          {grid(s.f, 'Update')}
+        </div>
+        <span ref={plus} className="sublayer-plus flow-flash" data-flow={s.step} data-order={6} data-flash>
           <OpLink event={`${s.step}.residual`} note="add to stream">⊕</OpLink>
         </span>
-        {grid(s.out, 'Stream out', streamMax)}
+        <div data-flow={s.step} data-order={7}>
+          {grid(s.out, 'Stream out', streamMax)}
+        </div>
       </div>
     </Section>
   )

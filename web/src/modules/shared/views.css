@@ -123,3 +123,18 @@
   border-color: #9d88d4;
   background: #efeafb;
 }
+.flow-arrow-line {
+  stroke: #6b6b78;
+  stroke-width: 1.8;
+  fill: none;
+}
+.flow-arrow-head {
+  fill: #6b6b78;
+}
+.flow-flash {
+  display: inline-flex;
+  border-radius: 12px;
+}
+.sym-glyph {
+  display: inline-block;
+}
