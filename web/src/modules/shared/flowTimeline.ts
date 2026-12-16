@@ -71,21 +71,26 @@ function flash(tl: gsap.core.Timeline, els: Element[], at: number): boolean {
 }
 
 /**
- * Moves a train of dots from the start of their path to its end, then hides
- * each as it arrives. Returns when the first dot arrives.
+ * Packet positions, as stroke-dashoffset on a path with pathLength=1. A dot sits at distance −offset along the
+ * wire, so an offset above 0 puts it before the start and one below −1 past the end: off the wire, not drawn.
+ * Visibility needs no separate tween, so playing, reversing and scrubbing all agree.
  */
+const BEFORE = 0.03
+const AFTER = -1.03
+
+/** Moves a train of dots from the start of their path to its end. Returns when the first dot arrives. */
 function travel(tl: gsap.core.Timeline, dots: SVGPathElement[], at: number): number {
   if (!dots.length) return at
   const length = dots[0].getTotalLength?.() ?? 100
   const duration = gsap.utils.clamp(0.28, 0.7, length / 420)
   const each = Math.min(0.09, 0.6 / dots.length)
+  // Animated as an SVG attribute: the CSS route rounds px values (even the start value), and these offsets are
+  // fractions of the path.
   tl.fromTo(
     dots,
-    { strokeDashoffset: 0, opacity: 1 },
-    // autoRound off: GSAP rounds px values by default, and these offsets are fractions of the path (pathLength=1).
-    { strokeDashoffset: -1, duration, ease: 'none', stagger: each, immediateRender: false, autoRound: false },
+    { attr: { 'stroke-dashoffset': BEFORE } },
+    { attr: { 'stroke-dashoffset': AFTER }, duration, ease: 'none', stagger: each, immediateRender: false },
     at,
   )
-  tl.to(dots, { opacity: 0, duration: 0.1, stagger: each }, at + duration)
   return at + duration
 }

@@ -174,7 +174,7 @@ they explain, relative to the parent scope (`…/attention/q/matmul` → `block.
 to a list of `(module, scope)` and back; breadcrumbs come from that list. It needs round-trip tests.
 
 **Timelines.** Each module returns a paused timeline. Every label marks the state **after** a step (`start` at 0).
-`ModuleHost` plays the timeline when a view opens and replays it after the trace changes (new text, a knockout); see "Live data flow" below. Motion vocabulary: slide = data moves, flash = computed, fade = masked.
+`ModuleHost` shows the finished picture; the animation plays only when the learner presses play, steps or scrubs. See "Live data flow" below. Motion vocabulary: slide = data moves, flash = computed, fade = masked.
 Under `prefers-reduced-motion`, `TimelineControls` seeks instead of tweening.
 
 ## 5. Milestones
@@ -415,7 +415,8 @@ Decisions made here:
 
 ## Live data flow
 
-Every view animates data moving through it, and plays on its own:
+Every view can animate data moving through it. Nothing plays by itself: views open on the finished picture and
+the flow runs when the learner presses play, steps or scrubs.
 
 - **Packets.** `FlowDots` draws one dot per token, in the token's color, on a wire. A flow timeline moves the train
   from the start of the wire to its end (slide = data moves). Wires are drawn in the direction data travels.
@@ -425,15 +426,18 @@ Every view animates data moving through it, and plays on its own:
   data streams. Used by the overview (tokens → embeddings → each sublayer → output) and the block view (stream →
   LayerNorm → f → update → ⊕ with the skip copy → stream out).
 - **Equations.** `revealTimeline` now moves data left to right through each `.eq`: terms slide in, operators pulse.
-- **Autoplay.** `ModuleHost` builds the timeline just after mount (views that measure layout, like the skip arc,
-  must render their packets first), plays it from the start, and replays it 0.7 s after the trace stops changing.
-  Modules can opt out of replays with `replayOnChange: false` (generate, whose own picks change the trace). With
-  `prefers-reduced-motion` nothing plays by itself and the finished picture shows.
-- **Knockouts.** Switched-off branches and skips carry no packets, so the replay shows where data no longer goes.
-- **Generate loop.** Packets run text → model → probabilities after each run, and probabilities → pick → back to the
-  text when a word is picked.
+- **Timeline build.** `ModuleHost` builds the timeline just after mount (views that measure layout, like the skip
+  arc, must render their packets first) and shows its end state.
+- **Knockouts.** Switched-off branches and skips carry no packets, so playing the flow shows where data no longer goes.
+- **Generate loop.** Picking a word (a learner action) sends packets probabilities → pick → back to the text, then
+  text → model → probabilities. Loading the view or typing doesn't animate it.
 
 Decisions made here:
 
-- Packet offsets use `pathLength=1`, so one tween works for any wire; GSAP's `autoRound` must be off for them.
+- Packet position is the only animated property: `stroke-dashoffset` on a path with `pathLength=1`, so one tween
+  works for any wire, and an offset outside [−1, 0] puts the dot off the wire (not drawn). Separate opacity tweens
+  broke when a finished timeline was replayed. The offset is animated as an SVG attribute because GSAP's CSS route
+  rounds px values, start values included. The dot is a 0.001-long dash with round caps, since not every browser
+  draws zero-length dashes.
+- No autoplay: the finished picture shows until the learner asks for the animation.
 - One dot per token rather than one per vector element: it keeps the token hue rule and stays readable at 16 tokens.

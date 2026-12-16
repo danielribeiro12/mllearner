@@ -27,12 +27,6 @@ export interface VizModule {
   Component: ComponentType<VizProps>
   /** A paused timeline with one label per step; each label marks the state after that step. */
   timeline(ctx: TimelineContext): gsap.core.Timeline
-  /**
-   * Replay the timeline when the trace changes (new text, a knockout), so the
-   * learner sees the new data flow through. Default true. Off for views whose
-   * own interaction changes the trace on every step (generate).
-   */
-  replayOnChange?: boolean
   /** MDX lesson id. */
   lesson?: string
 }

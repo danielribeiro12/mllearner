@@ -8,7 +8,6 @@ export const generateModule: VizModule = {
   children: ['model'],
   scopes: ['unembed', 'probs'],
   lesson: 'generate',
-  replayOnChange: false,
   Component: GenerateView,
   timeline: ({ root }) =>
     revealTimeline(root, [

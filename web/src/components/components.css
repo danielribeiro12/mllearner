@@ -274,9 +274,10 @@
   fill: none;
   stroke-width: 9;
   stroke-linecap: round;
-  stroke-dasharray: 0 2;
-  stroke-dashoffset: 0;
-  opacity: 0;
+  /* One tiny dash with round caps is a dot (a zero-length dash isn't drawn by every browser). The offset puts it
+     (the stroke-dashoffset attribute, set in FlowDots) puts it before the start of the wire until a flow timeline
+     moves it; see flowTimeline.ts. Don't set stroke-dashoffset in CSS: it would override the attribute. */
+  stroke-dasharray: 0.001 3;
   pointer-events: none;
 }
 .flow-dots-html {

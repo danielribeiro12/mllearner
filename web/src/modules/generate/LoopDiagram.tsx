@@ -19,17 +19,21 @@ const GAP = 46
 const Y = 16
 
 /**
- * The generate loop as boxes and arrows; the active phase is lit. Data packets
- * (one per token) run text → model → probabilities after each run, and
- * probabilities → pick → back to the text when a word is picked.
+ * The generate loop as boxes and arrows; the active phase is lit. When a word
+ * is picked, data packets (one per token) run probabilities → pick → back to
+ * the text, then text → model → probabilities as the model runs again.
  */
 export function LoopDiagram({ phase, n, run }: { phase: LoopPhase; n: number; run: string }) {
   const zoomTo = useZoomTo()
   const svg = useRef<SVGSVGElement>(null)
   const reduced = usePrefersReducedMotion()
 
+  // Packets only run because the learner picked a word: on the pick, then on the run that follows it.
+  const previous = useRef<LoopPhase>(phase)
   useLayoutEffect(() => {
-    if (reduced || !svg.current) return
+    const afterPick = phase === 'pick' || previous.current === 'pick'
+    previous.current = phase
+    if (reduced || !svg.current || !afterPick) return
     const tl = flowTimeline(svg.current, [{ step: phase, label: phase }])
     tl.play(0)
     return () => {
