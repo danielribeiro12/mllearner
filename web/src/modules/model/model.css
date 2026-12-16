@@ -80,3 +80,10 @@
   font-style: italic;
   fill: var(--ink-2);
 }
+.architecture .flash-ring {
+  fill: none;
+  stroke: #f5a623;
+  stroke-width: 4;
+  opacity: 0;
+  pointer-events: none;
+}

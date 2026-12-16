@@ -1,6 +1,7 @@
-import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
+import { createContext, useContext, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { KIND_COLORS, tokenColor } from '../../components/colors'
 import { formatPct, rowOf, topK } from '../../components/display'
+import { FlowDots } from '../../components/FlowDots'
 import { KnockSwitch } from '../../components/KnockSwitch'
 import { unitLabel, useBaseline } from '../../components/knockouts'
 import { HeatmapCells } from '../../components/MiniHeatmap'
@@ -28,13 +29,17 @@ interface DiagramProps {
   trace: Trace
 }
 
-function PartG({ part, children }: { part: Part; children: ReactNode }) {
+/** Tokens in the sentence: one data packet per token on every wire. */
+const TokenCount = createContext(0)
+
+function PartG({ part, order, children }: { part: Part; order?: number; children: ReactNode }) {
   const zoomTo = useZoomTo()
   const go = (e: MouseEvent<SVGGElement> | KeyboardEvent<SVGGElement>) => zoomTo(part.to, e.currentTarget, part.kind)
   return (
     <g
       className="part"
       data-flow={part.flow}
+      data-order={order}
       tabIndex={0}
       role="link"
       aria-label={`${part.title}. Zoom in.`}
@@ -56,6 +61,7 @@ function Box({ x, y, w, h, part, children }: { x: number; y: number; w: number; 
   return (
     <>
       <rect className="box" x={x} y={y} width={w} height={h} rx={10} fill={c.bg} stroke={c.border} strokeWidth={1.5} />
+      <FlashRing x={x} y={y} w={w} h={h} rx={10} />
       <text x={x + 12} y={part.sub ? y + h / 2 - 3 : y + h / 2 + 5} className="box-title" fill={c.ink}>
         {part.title}
       </text>
@@ -69,26 +75,39 @@ function Box({ x, y, w, h, part, children }: { x: number; y: number; w: number; 
   )
 }
 
-function Plus({ cx, cy, flow }: { cx: number; cy: number; flow: string }) {
+/** Glows when data arrives at a box: flash = computed. Invisible until a flow timeline flashes it. */
+function FlashRing({ x, y, w, h, rx }: { x: number; y: number; w: number; h: number; rx: number }) {
+  return <rect className="flash-ring" x={x - 3} y={y - 3} width={w + 6} height={h + 6} rx={rx + 3} />
+}
+
+function Plus({ cx, cy, flow, order }: { cx: number; cy: number; flow: string; order?: number }) {
   return (
-    <g data-flow={flow} pointerEvents="none">
+    <g data-flow={flow} data-order={order} pointerEvents="none">
+      <circle className="flash-ring" cx={cx} cy={cy} r={PLUS_R + 4} />
       <circle cx={cx} cy={cy} r={PLUS_R} fill="#fff" stroke="#6b6b78" strokeWidth={1.5} />
       <path d={`M${cx - 5} ${cy}H${cx + 5}M${cx} ${cy - 5}V${cy + 5}`} stroke="#3c3c46" strokeWidth={1.8} />
     </g>
   )
 }
 
-function Wire({ d, flow }: { d: string; flow: string }) {
-  return <path data-flow={flow} d={d} className="wire" markerEnd="url(#arrow)" />
+/** An arrow along which data flows; `off` wires (knocked out) carry no packets. */
+function Wire({ d, flow, order, off }: { d: string; flow: string; order?: number; off?: boolean }) {
+  const n = useContext(TokenCount)
+  return (
+    <>
+      <path data-flow={flow} data-order={order} d={d} className="wire" markerEnd="url(#arrow)" />
+      {!off && <FlowDots d={d} n={n} flow={flow} order={order} />}
+    </>
+  )
 }
 
 /** The thumbnail of a part's output tensor, fitted into a box height. */
-function Thumb({ trace, id, x, y, maxH, flow }: { trace: Trace; id: string; x: number; y: number; maxH: number; flow?: string }) {
+function Thumb({ trace, id, x, y, maxH, flow, order }: { trace: Trace; id: string; x: number; y: number; maxH: number; flow?: string; order?: number }) {
   const e = trace.get(id)
   const rows = e.shape.length === 1 ? 1 : e.shape[0]
   const cell = Math.min(3, maxH / rows)
   return (
-    <g data-flow={flow}>
+    <g data-flow={flow} data-order={order}>
       <HeatmapCells data={e.data} shape={e.shape} cell={cell} x={x} y={y - (rows * cell) / 2} />
     </g>
   )
@@ -140,6 +159,7 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
   }
 
   return (
+    <TokenCount.Provider value={T}>
     <svg className="architecture" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="GPT architecture diagram">
       <defs>
         <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -148,8 +168,9 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
       </defs>
 
       {/* Prediction */}
-      <PartG part={parts.predict}>
+      <PartG part={parts.predict} order={1}>
         <rect className="box" x={20} y={predY} width={600} height={PRED_H} rx={12} fill={KIND_COLORS.out.bg} stroke={KIND_COLORS.out.border} strokeWidth={1.5} />
+        <FlashRing x={20} y={predY} w={600} h={PRED_H} rx={12} />
         <text x={36} y={predY + 24} className="box-title" fill={KIND_COLORS.out.ink}>
           Next-token prediction
         </text>
@@ -178,23 +199,23 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
           )
         })}
       </PartG>
-      <Wire d={`M${LANE} ${outY}V${predY + PRED_H + 2}`} flow="predict" />
+      <Wire d={`M${LANE} ${outY}V${predY + PRED_H + 2}`} flow="predict" order={0} />
 
       {/* Output layer */}
-      <PartG part={parts.output}>
+      <PartG part={parts.output} order={1}>
         <Box x={BX} y={outY} w={BW} h={OUT_H} part={parts.output} />
       </PartG>
-      <Thumb trace={trace} id="unembed" x={BX + BW + 24} y={outY + OUT_H / 2} maxH={OUT_H - 6} flow="output" />
-      <text x={BX + BW + 24} y={outY - 4} className="thumb-label" data-flow="output">
+      <Thumb trace={trace} id="unembed" x={BX + BW + 24} y={outY + OUT_H / 2} maxH={OUT_H - 6} flow="output" order={1} />
+      <text x={BX + BW + 24} y={outY - 4} className="thumb-label" data-flow="output" data-order={1}>
         logits [{T} × {trace.vocab.length}]
       </text>
-      <Wire d={`M${LANE} ${normY}V${outY + OUT_H + 2}`} flow="output" />
+      <Wire d={`M${LANE} ${normY}V${outY + OUT_H + 2}`} flow="output" order={0} />
 
       {/* Final norm */}
-      <PartG part={parts.finalNorm}>
+      <PartG part={parts.finalNorm} order={1}>
         <Box x={BX} y={normY} w={BW} h={NORM_H} part={parts.finalNorm} />
       </PartG>
-      <Thumb trace={trace} id="final.norm" x={BX + BW + 24} y={normY + NORM_H / 2} maxH={NORM_H - 4} flow="final" />
+      <Thumb trace={trace} id="final.norm" x={BX + BW + 24} y={normY + NORM_H / 2} maxH={NORM_H - 4} flow="final" order={1} />
 
       {/* Transformer blocks */}
       {blockY.map((by, b) => {
@@ -216,17 +237,17 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
             </PartG>
             {rows.map(({ rowY, norm, f, fId, unit }) => (
               <g key={f.id} className={isOff(unit) ? 'branch off' : 'branch'}>
-                <Wire d={`M${LANE} ${rowY + 30}H210V${rowY}H226`} flow={f.flow} />
-                <PartG part={norm}>
+                <Wire d={`M${LANE} ${rowY + 30}H210V${rowY}H226`} flow={f.flow} order={0} off={isOff(unit)} />
+                <PartG part={norm} order={1}>
                   <Box x={228} y={rowY - 20} w={96} h={40} part={norm} />
                 </PartG>
-                <Wire d={`M324 ${rowY}H342`} flow={f.flow} />
-                <PartG part={f}>
+                <Wire d={`M324 ${rowY}H342`} flow={f.flow} order={1} off={isOff(unit)} />
+                <PartG part={f} order={2}>
                   <Box x={344} y={rowY - 28} w={260} h={56} part={f}>
                     <Thumb trace={trace} id={fId} x={604 - 58} y={rowY} maxH={48} />
                   </Box>
                 </PartG>
-                <Wire d={`M474 ${rowY - 28}V${rowY - 38}H${LANE + PLUS_R + 2}`} flow={f.flow} />
+                <Wire d={`M474 ${rowY - 28}V${rowY - 38}H${LANE + PLUS_R + 2}`} flow={f.flow} order={2} off={isOff(unit)} />
                 <KnockSwitch x={300} y={rowY - 38} on={!isOff(unit)} label={unitLabel(unit)} onToggle={() => toggleKnockout(unit)} />
               </g>
             ))}
@@ -238,10 +259,13 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
       {lane.map((node, i) => {
         const top = i + 1 < lane.length ? lane[i + 1].y + PLUS_R + 2 : normY + NORM_H + 2
         const flow = i + 1 < lane.length ? lane[i + 1].flow : 'final'
-        return <Wire key={i} d={`M${LANE} ${node.y - PLUS_R}V${top}`} flow={flow} />
+        // The lane into a ⊕ is that sublayer's skip connection.
+        const m = /^block-(\d+)-(attn|ffn)$/.exec(flow)
+        const skipOff = m ? isOff(`block.${m[1]}.${m[2] === 'attn' ? 'attn' : 'mlp'}.skip`) : false
+        return <Wire key={i} d={`M${LANE} ${node.y - PLUS_R}V${top}`} flow={flow} order={0} off={skipOff} />
       })}
       {lane.map((node, i) => (
-        <Plus key={i} cx={LANE} cy={node.y} flow={node.flow} />
+        <Plus key={i} cx={LANE} cy={node.y} flow={node.flow} order={i === 0 ? 2 : 3} />
       ))}
       {/* Skip-connection switches sit on the lane, between each branch point and its ⊕ */}
       {blockY.flatMap((by, b) =>
@@ -263,27 +287,27 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
       <PartG part={parts.embSum}>
         <circle cx={LANE} cy={plusY} r={PLUS_R + 4} fill="transparent" />
       </PartG>
-      <text x={LANE - 18} y={blockY[0] + CARD_H + 18} className="lane-label" textAnchor="end" data-flow="embed">
+      <text x={LANE - 18} y={blockY[0] + CARD_H + 18} className="lane-label" textAnchor="end" data-flow="embed" data-order={2}>
         residual stream
       </text>
 
       {/* Embeddings */}
-      <Wire d={`M${LANE} ${embY}V${plusY + PLUS_R + 2}`} flow="embed" />
-      <PartG part={parts.tokEmb}>
+      <Wire d={`M${LANE} ${embY}V${plusY + PLUS_R + 2}`} flow="embed" order={1} />
+      <PartG part={parts.tokEmb} order={0}>
         <Box x={BX} y={embY} w={BW} h={EMB_H} part={parts.tokEmb}>
           <Thumb trace={trace} id="embed.tok" x={BX + BW - 58} y={embY + EMB_H / 2} maxH={EMB_H - 8} />
         </Box>
       </PartG>
-      <Wire d={`M480 ${embY}V${plusY}H${LANE + PLUS_R + 2}`} flow="embed" />
-      <PartG part={parts.posEmb}>
+      <Wire d={`M480 ${embY}V${plusY}H${LANE + PLUS_R + 2}`} flow="embed" order={1} />
+      <PartG part={parts.posEmb} order={0}>
         <Box x={360} y={embY} w={244} h={EMB_H} part={parts.posEmb}>
           <Thumb trace={trace} id="embed.pos" x={604 - 58} y={embY + EMB_H / 2} maxH={EMB_H - 8} />
         </Box>
       </PartG>
 
       {/* Input tokens */}
-      <Wire d={`M${LANE} ${tokY}V${embY + EMB_H + 2}`} flow="input" />
-      <PartG part={parts.tokens}>
+      <Wire d={`M${LANE} ${tokY}V${embY + EMB_H + 2}`} flow="input" order={1} />
+      <PartG part={parts.tokens} order={0}>
         {chips.map(({ tok, i, x, w }) => (
           <g key={i}>
             <rect x={x} y={tokY} width={w} height={TOK_H - 6} rx={5} fill={tokenColor(i, 'tint')} stroke={tokenColor(i)} />
@@ -294,5 +318,6 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
         ))}
       </PartG>
     </svg>
+    </TokenCount.Provider>
   )
 }
