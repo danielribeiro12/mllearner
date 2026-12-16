@@ -5,6 +5,7 @@ import { OutputView } from './OutputView'
 export const outputModule: VizModule = {
   id: 'output',
   title: 'Output layer',
+  lesson: 'output',
   children: ['op'],
   scopes: ['final.norm', 'unembed', 'unembed.weight', 'probs'],
   Component: OutputView,

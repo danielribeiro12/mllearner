@@ -413,6 +413,12 @@ Decisions made here:
   meaningful steps.
 - Only the first guess per checkpoint is recorded; "Ask me again" lets learners retry without changing the record.
 
+Every view has a lesson (`web/src/lessons/*.mdx`) written for beginners: **The idea** (plain words and an analogy,
+such as the library search for queries, keys and values), **Step by step** in the order of the view's numbered
+sections, and **Words to know**. `<Live fact="…" />` drops in one sentence about the learner's current sentence
+(`lessons/facts.ts`), read from the trace for the block of the view the lesson sits above. Facts only read and
+order traced values; `facts.test.ts` runs each one on several sentences and every view's scope.
+
 ## Live data flow
 
 Every view can animate data moving through it. Nothing plays by itself: views open on the finished picture and

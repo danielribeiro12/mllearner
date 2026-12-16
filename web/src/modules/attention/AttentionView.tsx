@@ -40,7 +40,7 @@ export function AttentionView({ trace, scope }: VizProps) {
         n={1}
         step="qkv"
         title="Make queries, keys and values"
-        intro="Every token’s normalized vector is multiplied by three learned matrices. Each output row belongs to one token."
+        intro="Every token’s normalized vector is multiplied by three learned matrices, giving three new vectors per token: a query (what it is looking for), a key (what it offers to others’ queries) and a value (what it passes on when attended to). Each output row belongs to one token."
       >
         <div className="qkv">
           <TensorGrid label="Normalized input X" traceId={ev('norm').id} data={ev('norm').data} shape={ev('norm').shape} rowTokens={tokens} cellSize={12} />

@@ -1,0 +1,31 @@
+import { Live } from './Live'
+
+### The idea
+
+The transformer block is the unit that repeats. This model stacks 2; large models stack around 100. Each block does
+two things in turn:
+
+- **Attention** is *communication*: tokens read from each other.
+- The **feed-forward network** is *computation*: each token works on what it now knows, on its own.
+
+### One pattern, used twice
+
+Both halves follow the same four moves. You can watch them in each row below:
+
+1. **Copy** each token's vector off the residual stream. The original carries on along the skip arc.
+2. **Normalize** the copy with LayerNorm so the next step sees numbers of a steady size.
+3. **Transform** it with attention or the feed-forward network. The result is an *edit*.
+4. **Add** the edit back onto the original at the ⊕.
+
+Why add instead of replace? Each sublayer only has to learn a small *change*, and nothing from below is lost. This
+**residual connection** is also what makes deep stacks trainable, because the learning signal can flow straight down
+the skip path.
+
+<Live fact="block-edits" />
+
+### Words to know
+
+- **Residual stream:** the running vector for each token, which every block edits.
+- **Residual (skip) connection:** the path that carries the original past a sublayer so the edit is added to it.
+- **Sublayer:** attention or the feed-forward network, each with its own LayerNorm.
+- **Pre-LN:** the normalization happens before each sublayer, the way GPT-2 does it.

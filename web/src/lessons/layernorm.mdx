@@ -1,0 +1,29 @@
+import { Live } from './Live'
+
+### The idea
+
+As blocks keep adding edits, the numbers on the residual stream drift: some tokens' vectors grow large, others stay
+small. **LayerNorm** rescales each token's vector to a standard shape before a sublayer reads it, so the sublayer
+always gets inputs of a steady size. It makes training far more stable.
+
+### Step by step, for one token's 16 numbers
+
+1. Find their **mean** $\mu$ and subtract it, so they center on zero.
+2. Find their **standard deviation** $\sigma$ (their typical distance from the mean) and divide by it, so they have a
+   spread of about 1.
+3. Multiply by $\gamma$ and add $\beta$. Both are learned, one number per column, so the model can stretch or shift
+   any column back where that helps.
+
+$$
+\text{LN}(x) = \gamma \cdot \frac{x - \mu}{\sqrt{\sigma^2 + \varepsilon}} + \beta
+$$
+
+<Live fact="norm-range" />
+
+Only the copy going into a sublayer is normalized. The residual stream itself carries on unchanged.
+
+### Words to know
+
+- **Mean / standard deviation:** the average of the numbers, and how far they typically sit from it.
+- **γ (gain) and β (bias):** learned per-column scale and shift.
+- **ε:** a tiny number that avoids dividing by zero.

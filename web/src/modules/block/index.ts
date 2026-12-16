@@ -5,6 +5,7 @@ import { BlockView } from './BlockView'
 export const blockModule: VizModule = {
   id: 'block',
   title: 'Transformer block',
+  lesson: 'block',
   children: ['attention', 'mlp', 'layernorm', 'op'],
   scopes: ['attn.norm', 'attn.proj', 'attn.residual', 'mlp.norm', 'mlp.down', 'mlp.residual'],
   Component: BlockView,

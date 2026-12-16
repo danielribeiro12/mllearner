@@ -5,6 +5,7 @@ import { LayerNormView } from './LayerNormView'
 export const layerNormModule: VizModule = {
   id: 'layernorm',
   title: 'LayerNorm',
+  lesson: 'layernorm',
   children: [],
   scopes: ['', 'weight', 'bias'],
   Component: LayerNormView,
