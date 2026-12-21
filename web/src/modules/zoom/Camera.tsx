@@ -114,9 +114,12 @@ export function Camera({ viewKey, header, children }: CameraProps) {
       : [outContent, inContent, outRect, inRect]
     const shot: Shot = {
       box,
-      frame: { x: childRect.left, y: childRect.top, w: childRect.width, h: Math.max(box.h, top + windowH - childRect.top) },
+      frame: { x: childRect.left, y: top, w: childRect.width, h: windowH },
       parent: { x: parentRect.left, y: parentRect.top },
+      child: { x: childRect.left, y: childRect.top },
     }
+    // The window's band in the child's own coordinates: what the camera ends up showing.
+    const bandMid = top + windowH / 2 - childRect.top
     ;(zoomIn ? inEl : outEl).style.zIndex = '2'
     ;(zoomIn ? outEl : inEl).style.zIndex = '1'
     if (!zoomIn) inEl.style.position = 'relative'
@@ -129,11 +132,13 @@ export function Camera({ viewKey, header, children }: CameraProps) {
       place(parent, parentAt(shot, z))
       const c = childAt(shot, z)
       place(child, c)
-      // Show only the part of the child inside the box (as tall as the box is now), opening to the
-      // whole window as the camera lands.
-      const boxH = shot.box.h * (c.scale * shot.frame.w) / shot.box.w
-      const shown = (boxH + Math.max(0, shot.frame.h - boxH) * smoothstep(0.55, 1, z)) / c.scale
-      child.style.clipPath = `inset(0 0 ${Math.max(0, childH - shown)}px 0 round ${12 / c.scale}px)`
+      // Show only a band of the child as tall as the box is now, centered on the window's middle,
+      // opening to the whole window as the camera lands.
+      const boxH = (shot.box.h * (c.scale * shot.frame.w)) / shot.box.w
+      const half = (boxH + Math.max(0, windowH - boxH) * smoothstep(0.55, 1, z)) / c.scale / 2
+      const clipTop = Math.max(0, bandMid - half)
+      const clipBottom = Math.max(0, childH - (bandMid + half))
+      child.style.clipPath = `inset(${clipTop}px 0 ${clipBottom}px 0 round ${12 / c.scale}px)`
       child.style.opacity = String(smoothstep(0.2, 0.6, z))
       parent.style.opacity = String(1 - smoothstep(0.75, 1, z))
     }

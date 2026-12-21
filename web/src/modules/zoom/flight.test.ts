@@ -5,16 +5,17 @@ const shot: Shot = {
   box: { x: 300, y: 400, w: 200, h: 80 },
   frame: { x: 28, y: 120, w: 1400, h: 700 },
   parent: { x: 28, y: -200 },
+  child: { x: 28, y: 120 },
 }
+const mid = (r: { x: number; y: number; w: number; h: number }) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 })
 
 describe('camera', () => {
-  it('starts at the box and ends at the frame', () => {
+  it('starts at the box and ends at the window', () => {
     expect(boxAt(shot, 0)).toEqual(shot.box)
     const end = boxAt(shot, 1)
     expect(end.x).toBeCloseTo(28)
     expect(end.y).toBeCloseTo(120)
     expect(end.w).toBeCloseTo(1400)
-    expect(end.h).toBeCloseTo(700)
   })
 
   it('leaves the parent at rest at z = 0 and the child at rest at z = 1', () => {
@@ -25,15 +26,25 @@ describe('camera', () => {
     expect(c.scale).toBeCloseTo(1)
   })
 
-  it('keeps the child glued to the box in the parent at every z', () => {
-    for (const z of [0.1, 0.37, 0.5, 0.82]) {
+  it('flies into the middle of the box: its center lands on the window center', () => {
+    const p = parentAt(shot, 1)
+    const b = mid(shot.box)
+    const f = mid(shot.frame)
+    expect(shot.parent.x + p.x + p.scale * (b.x - shot.parent.x)).toBeCloseTo(f.x)
+    expect(shot.parent.y + p.y + p.scale * (b.y - shot.parent.y)).toBeCloseTo(f.y)
+  })
+
+  it('keeps the child centered in the box in the parent at every z', () => {
+    const b = mid(shot.box)
+    const f = mid(shot.frame)
+    for (const z of [0, 0.1, 0.37, 0.5, 0.82, 1]) {
       const p = parentAt(shot, z)
       const c = childAt(shot, z)
-      // Where the parent puts its box's top-left, and how wide.
-      const px = shot.parent.x + p.x + p.scale * (shot.box.x - shot.parent.x)
-      const py = shot.parent.y + p.y + p.scale * (shot.box.y - shot.parent.y)
-      expect(shot.frame.x + c.x).toBeCloseTo(px)
-      expect(shot.frame.y + c.y).toBeCloseTo(py)
+      // Where the parent puts its box's center, and where the child puts its window's center.
+      const px = shot.parent.x + p.x + p.scale * (b.x - shot.parent.x)
+      const py = shot.parent.y + p.y + p.scale * (b.y - shot.parent.y)
+      expect(shot.child.x + c.x + c.scale * (f.x - shot.child.x)).toBeCloseTo(px)
+      expect(shot.child.y + c.y + c.scale * (f.y - shot.child.y)).toBeCloseTo(py)
       expect(c.scale * shot.frame.w).toBeCloseTo(p.scale * shot.box.w)
     }
   })

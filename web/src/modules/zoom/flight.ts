@@ -15,10 +15,12 @@ export interface Rect {
 export interface Shot {
   /** The box in the parent view, on screen, with the parent at rest. */
   box: Rect
-  /** Where the child view sits at rest (its top-left and width). */
+  /** The window the camera films: where the box ends up, filling its width. */
   frame: Rect
   /** The parent view's top-left at rest. */
   parent: { x: number; y: number }
+  /** The child view's top-left at rest. */
+  child: { x: number; y: number }
 }
 
 export interface Placement {
@@ -27,31 +29,42 @@ export interface Placement {
   scale: number
 }
 
+const center = (r: Rect) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 })
+
 /**
  * The box's rect on screen at camera position z. The scale grows
- * geometrically (a steady flight) and the box slides toward the frame in step
- * with it, which keeps one point of the parent fixed, as a real zoom does.
+ * geometrically (a steady flight) and the box's center slides to the window's
+ * center in step with it, so the camera flies into the middle of the box.
  */
 export function boxAt(shot: Shot, z: number): Rect {
   const { box, frame } = shot
   const w = box.w * Math.pow(frame.w / box.w, z)
   const t = Math.abs(frame.w - box.w) < 1e-6 ? z : (w - box.w) / (frame.w - box.w)
   const h = box.h + (frame.h - box.h) * t
-  return { x: box.x + (frame.x - box.x) * t, y: box.y + (frame.y - box.y) * t, w, h }
+  const b = center(box)
+  const f = center(frame)
+  const cx = b.x + (f.x - b.x) * t
+  const cy = b.y + (f.y - b.y) * t
+  return { x: cx - w / 2, y: cy - h / 2, w, h }
 }
 
-/** Transform (origin top-left) that puts the parent's box at boxAt(z). */
+/** Transform (origin top-left) that puts the parent's box, centered, at boxAt(z). */
 export function parentAt(shot: Shot, z: number): Placement {
-  const r = boxAt(shot, z)
-  const scale = r.w / shot.box.w
-  const { box, parent } = shot
-  return { x: r.x - parent.x - scale * (box.x - parent.x), y: r.y - parent.y - scale * (box.y - parent.y), scale }
+  const r = center(boxAt(shot, z))
+  const scale = boxAt(shot, z).w / shot.box.w
+  const b = center(shot.box)
+  const { parent } = shot
+  return { x: r.x - parent.x - scale * (b.x - parent.x), y: r.y - parent.y - scale * (b.y - parent.y), scale }
 }
 
-/** Transform (origin top-left) that shrinks the child view into boxAt(z). */
+/** Transform (origin top-left) that shrinks the child's window, centered, into boxAt(z). */
 export function childAt(shot: Shot, z: number): Placement {
-  const r = boxAt(shot, z)
-  return { x: r.x - shot.frame.x, y: r.y - shot.frame.y, scale: r.w / shot.frame.w }
+  const at = boxAt(shot, z)
+  const r = center(at)
+  const scale = at.w / shot.frame.w
+  const f = center(shot.frame)
+  const { child } = shot
+  return { x: r.x - child.x - scale * (f.x - child.x), y: r.y - child.y - scale * (f.y - child.y), scale }
 }
 
 /** 0 below a, 1 above b, smooth in between. */

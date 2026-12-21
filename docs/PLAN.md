@@ -471,7 +471,8 @@ replaces `ZoomStage`'s colored panel.
 
 - **Zooming in** (a click, or a URL inside the current one): the old view stays mounted, frozen in a window below the
   header, and scales up around the clicked box while the new view grows out of it, clipped to the box until the camera
-  lands. The zoom rate is geometric, so the flight feels steady, and both views are placed from one box rect at every
+  lands. The camera aims at the middle of the box: its center glides to the center of the window. The zoom rate is
+  geometric, so the flight feels steady, and both views are placed from one box rect at every
   frame (`flight.ts`, tested), so the new view stays glued inside the box.
 - **Zooming out** (breadcrumbs, back): the reverse. The parent is scrolled so the box the camera lands on sits
   mid-window.
