@@ -123,8 +123,13 @@ export function Shell() {
           {here ? (
             <Camera viewKey={pathname} header={header}>
               <h1 className="view-title">{opEvent ? `${opTitle(opEvent)}: ${here.title}` : here.title}</h1>
-              {lesson && <LessonCard id={lesson.id} title={lesson.title} scope={here.scope} Content={lesson.Content} />}
+              {lesson && !getModule(here.route.module).lessonAfter && (
+                <LessonCard id={lesson.id} title={lesson.title} scope={here.scope} Content={lesson.Content} />
+              )}
               <ModuleHost module={getModule(here.route.module)} trace={trace} scope={here.scope} />
+              {lesson && getModule(here.route.module).lessonAfter && (
+                <LessonCard id={lesson.id} title={lesson.title} scope={here.scope} Content={lesson.Content} />
+              )}
             </Camera>
           ) : (
             <p>

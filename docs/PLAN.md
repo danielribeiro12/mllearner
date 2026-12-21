@@ -448,6 +448,14 @@ Decisions made here:
 - No autoplay: the finished picture shows until the learner asks for the animation.
 - One dot per token rather than one per vector element: it keeps the token hue rule and stays readable at 16 tokens.
 
+## Horizontal overview
+
+The overview diagram runs left to right so the whole model fits on one screen: tokens (a column of chips),
+embeddings, the blocks side by side, then the final LayerNorm and output layer, with the prediction above them. In a
+block the residual stream is a horizontal lane; each sublayer branches up (LayerNorm below the attention or
+feed-forward box) and returns down into its ⊕. Decision: the overview's lesson sits under the diagram
+(`VizModule.lessonAfter`) so the diagram shows first; other views keep their lesson above.
+
 ## Camera zoom
 
 Every view is a box inside its parent, and navigating flies a camera between them (`modules/zoom/Camera.tsx`). This

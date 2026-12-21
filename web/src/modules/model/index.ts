@@ -18,6 +18,7 @@ export const modelModule: VizModule = {
   children: ['embed', 'block', 'attention', 'mlp', 'layernorm', 'output', 'generate', 'token'],
   scopes: ['embed.*', 'block.*', 'final.norm', 'unembed', 'probs'],
   lesson: 'model',
+  lessonAfter: true,
   Component: ModelView,
   timeline: ({ trace, root }) =>
     flowTimeline(

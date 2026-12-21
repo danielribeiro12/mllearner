@@ -29,4 +29,6 @@ export interface VizModule {
   timeline(ctx: TimelineContext): gsap.core.Timeline
   /** MDX lesson id. */
   lesson?: string
+  /** Show the lesson under the view instead of above it, so the view fits on screen first. */
+  lessonAfter?: boolean
 }
