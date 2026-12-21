@@ -13,7 +13,7 @@ export function KnockSwitch({ x, y, on, label, onToggle }: KnockSwitchProps) {
   return (
     <g
       className={on ? 'knock-switch' : 'knock-switch off'}
-      transform={`translate(${x - 14} ${y - 8})`}
+      transform={`translate(${x - 12} ${y - 6.5})`}
       role="switch"
       aria-checked={on}
       aria-label={`${label}: ${on ? 'on' : 'off'}. Click to switch ${on ? 'off' : 'on'}.`}
@@ -31,8 +31,8 @@ export function KnockSwitch({ x, y, on, label, onToggle }: KnockSwitchProps) {
       }}
     >
       <title>{`${on ? 'Switch off' : 'Switch on'} ${label}`}</title>
-      <rect width={28} height={16} rx={8} className="ks-track" />
-      <circle cx={on ? 20 : 8} cy={8} r={5.5} className="ks-knob" />
+      <rect width={24} height={13} rx={6.5} className="ks-track" />
+      <circle cx={on ? 17.5 : 6.5} cy={6.5} r={4.5} className="ks-knob" />
     </g>
   )
 }

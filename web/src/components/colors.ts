@@ -33,16 +33,15 @@ export function tokenColor(position: number, variant: 'ink' | 'tint' = 'ink'): s
   return variant === 'ink' ? `oklch(0.5 0.13 ${hue})` : `oklch(0.95 0.035 ${hue})`
 }
 
-/** Diagram part kinds, each with a pastel fill and a border (as in classic GPT diagrams). */
+/** Diagram part kinds. One muted hue each, at the same lightness and chroma, so no kind shouts. */
 export type Kind = 'model' | 'embed' | 'block' | 'attn' | 'norm' | 'ffn' | 'out' | 'op'
 
-export const KIND_COLORS: Record<Kind, { bg: string; border: string; ink: string }> = {
-  model: { bg: '#e9f2fa', border: '#9cc3df', ink: '#2f5d80' },
-  embed: { bg: '#ebebf6', border: '#8d92c6', ink: '#3e4380' },
-  block: { bg: '#fbecf5', border: '#d59cc2', ink: '#7a3463' },
-  attn: { bg: '#dcebfc', border: '#6f9fdc', ink: '#24548f' },
-  norm: { bg: '#def5e5', border: '#5fb784', ink: '#22663d' },
-  ffn: { bg: '#fdebdb', border: '#e2a06a', ink: '#87471a' },
-  out: { bg: '#d9f1ec', border: '#4fae9c', ink: '#1f6356' },
-  op: { bg: '#efeafb', border: '#9d88d4', ink: '#4a3a86' },
-}
+const KIND_HUES: Record<Kind, number> = { model: 240, embed: 285, block: 340, attn: 250, norm: 160, ffn: 60, out: 190, op: 305 }
+
+/** bg: a faint tint; border: a soft line; ink: text and the kind's key color. */
+export const KIND_COLORS = Object.fromEntries(
+  Object.entries(KIND_HUES).map(([k, h]) => [
+    k,
+    { bg: `oklch(0.982 0.012 ${h})`, border: `oklch(0.84 0.05 ${h})`, ink: `oklch(0.47 0.11 ${h})` },
+  ]),
+) as Record<Kind, { bg: string; border: string; ink: string }>

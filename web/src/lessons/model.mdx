@@ -23,7 +23,7 @@ ChatGPT's models, with 16 numbers per word instead of thousands), running on you
 5. **Output.** A last LayerNorm, then the **output layer** turns each vector into a score for every word, and
    softmax turns the scores into probabilities.
 
-Each block's sublayers branch up off the stream and come back down into a ⊕. Click any box to fly into it. The switches take a part out so you can see what the model loses without it.
+In each block, attention branches up off the stream and the feed-forward network branches down; each comes back into a ⊕. Click any box to fly into it. The switches take a part out so you can see what the model loses without it.
 
 ### Words to know
 

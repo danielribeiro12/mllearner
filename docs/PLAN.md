@@ -452,9 +452,17 @@ Decisions made here:
 
 The overview diagram runs left to right so the whole model fits on one screen: tokens (a column of chips),
 embeddings, the blocks side by side, then the final LayerNorm and output layer, with the prediction above them. In a
-block the residual stream is a horizontal lane; each sublayer branches up (LayerNorm below the attention or
-feed-forward box) and returns down into its ⊕. Decision: the overview's lesson sits under the diagram
+block the residual stream is a horizontal lane; attention branches up and the feed-forward network down (LayerNorm
+nearest the lane), each returning into its ⊕. Branching both ways keeps the diagram about 2.7:1, so it fills a
+laptop window instead of a thin strip; the canvas is capped at the window height. Decision: the overview's lesson sits under the diagram
 (`VizModule.lessonAfter`) so the diagram shows first; other views keep their lesson above.
+
+## Visual style
+
+Neutral, quiet chrome so the data stands out: a stone-gray palette (`--ink`, `--line` in `index.css`), white boxes with
+hairline borders, one small color key per part kind (`KIND_COLORS`, muted oklch hues at equal lightness), dark
+switches, light wires, and a floating pill for the step/play/scrub controls. Color is kept for data: the diverging
+value scale and the token hues.
 
 ## Camera zoom
 

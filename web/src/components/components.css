@@ -72,36 +72,53 @@
 }
 
 .timeline-controls {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background: var(--surface-2);
+  gap: 4px;
+  padding: 5px 14px 5px 6px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-float);
 }
 .timeline-controls button {
-  width: 32px;
-  height: 32px;
-  font-size: 14px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
   color: var(--ink);
   cursor: pointer;
 }
+.timeline-controls button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.timeline-controls button[aria-label='Play'],
+.timeline-controls button[aria-label='Pause'] {
+  background: var(--ink);
+  color: #fff;
+}
 .timeline-controls button:disabled {
-  opacity: 0.4;
+  opacity: 0.3;
   cursor: default;
 }
 .timeline-controls input[type='range'] {
-  flex: 1;
-  min-width: 120px;
+  width: 200px;
+  margin: 0 8px;
+  accent-color: var(--ink);
+  height: 4px;
 }
 .timeline-step {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--ink-2);
-  min-width: 13em;
+  width: 12em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tensor-grid-rowlabel {
@@ -199,7 +216,7 @@
   outline: none;
 }
 .knock-switch .ks-track {
-  fill: #3f9b6c;
+  fill: #44403c;
   stroke: #fff;
   stroke-width: 1.5;
   transition: fill 0.2s;
@@ -209,11 +226,11 @@
   transition: cx 0.2s;
 }
 .knock-switch.off .ks-track {
-  fill: #b9b9c4;
+  fill: #d6d3d1;
 }
 .knock-switch:hover .ks-track,
 .knock-switch:focus-visible .ks-track {
-  stroke: #1d1d24;
+  stroke: #a8a29e;
 }
 @media (prefers-reduced-motion: reduce) {
   .knock-switch .ks-track,
@@ -236,7 +253,7 @@
   padding: 0;
   border: none;
   border-radius: 10px;
-  background: #3f9b6c;
+  background: #44403c;
   cursor: pointer;
   transition: background 0.2s;
 }

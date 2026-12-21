@@ -1,38 +1,63 @@
 .lesson-card {
   margin: 0 0 18px;
-  background: #fffdf6;
-  border: 1px solid #ecdcae;
-  border-radius: 14px;
-  max-width: 980px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  max-width: 880px;
+}
+.module-host + .lesson-card {
+  margin-top: 24px;
 }
 .lesson-card summary {
   cursor: pointer;
-  padding: 10px 16px;
-  font-weight: 650;
-  font-size: 15px;
+  list-style: none;
+  padding: 14px 20px;
+  font-weight: 600;
+  font-size: 14px;
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
+}
+.lesson-card summary::-webkit-details-marker {
+  display: none;
+}
+.lesson-card summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--ink-3);
+  border-bottom: 1.5px solid var(--ink-3);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+  margin-right: 2px;
+}
+.lesson-card[open] summary::before {
+  transform: rotate(45deg);
+}
+.lesson-card[open] summary {
+  border-bottom: 1px solid var(--line);
 }
 .lesson-kicker {
   font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #8a5a00;
+  color: var(--ink-3);
 }
 .lesson-progress {
   margin-left: auto;
   font-size: 12px;
   font-weight: 400;
-  color: var(--ink-2);
+  color: var(--ink-3);
 }
 .lesson-body {
-  padding: 0 18px 14px;
+  padding: 16px 24px 20px;
   font-size: 14.5px;
-  line-height: 1.55;
+  line-height: 1.6;
+  color: #27272a;
 }
 .lesson-body p {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
 }
 .checkpoint {
   margin-top: 10px;
@@ -145,11 +170,12 @@
 }
 
 .lesson-body h3 {
-  font-size: 13px;
+  font-size: 11.5px;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #8a5a00;
-  margin: 16px 0 6px;
+  color: var(--ink-3);
+  margin: 22px 0 8px;
 }
 .lesson-body h3:first-child {
   margin-top: 4px;
@@ -164,21 +190,21 @@
 }
 .lesson-body code {
   font-size: 13px;
-  background: #f3ecd8;
+  background: var(--surface-2);
   padding: 0 4px;
   border-radius: 4px;
 }
 .live-fact {
-  background: #eef5ff;
-  border-left: 3px solid #5b8bd6;
-  border-radius: 6px;
-  padding: 8px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 14px;
 }
 .live-badge {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #2f5da8;
-  margin-right: 4px;
+  color: var(--ink-3);
+  margin-right: 6px;
 }

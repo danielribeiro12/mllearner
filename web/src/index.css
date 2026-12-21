@@ -1,14 +1,22 @@
 :root {
-  --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
-  --ink: #1d1d24;
-  --ink-2: #5d5d6b;
+  --ink: #18181b;
+  --ink-2: #52525b;
+  --ink-3: #8a8a93;
   --surface: #ffffff;
-  --surface-2: #f5f5f8;
-  --line: #dedee6;
+  --surface-2: #f7f7f6;
+  --page: #fafaf9;
+  --line: #e7e5e4;
+  --line-2: #d6d3d1;
+  --accent: #18181b;
+  --radius: 10px;
+  --shadow-float: 0 1px 2px rgba(24, 24, 27, 0.06), 0 8px 24px rgba(24, 24, 27, 0.08);
   font-family: var(--font-sans);
+  font-feature-settings: 'tnum' 1;
   color: var(--ink);
-  background: var(--surface);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
@@ -22,6 +30,6 @@ select {
 }
 
 :focus-visible {
-  outline: 2px solid #5b5bd6;
+  outline: 2px solid #2563eb;
   outline-offset: 2px;
 }

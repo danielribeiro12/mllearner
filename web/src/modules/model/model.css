@@ -2,43 +2,73 @@
   width: 100%;
 }
 
+/* The canvas: a white sheet with a faint dot grid, scaled to fit the window. */
 .architecture {
+  display: block;
   width: 100%;
   height: auto;
-  background: #f3f8fc;
-  border: 1.5px solid #c9ddec;
-  border-radius: 18px;
-  padding: 8px;
+  max-height: calc(100vh - 250px);
+  min-height: 420px;
+  background-color: #fff;
+  background-image: radial-gradient(#e7e5e4 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
   box-sizing: border-box;
   font-family: var(--font-sans);
 }
 .architecture .part {
-  cursor: zoom-in;
+  cursor: pointer;
   outline: none;
 }
 .architecture .part .box {
-  transition: filter 0.15s, stroke-width 0.15s;
+  transition: stroke 0.15s, filter 0.15s;
 }
 .architecture .part:hover > .box,
 .architecture .part:focus-visible > .box {
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.18));
-  stroke-width: 2.5;
+  stroke: var(--ink-3);
+  filter: drop-shadow(0 2px 6px rgba(24, 24, 27, 0.1));
 }
 .architecture .part:focus-visible > .box {
-  stroke: #5b5bd6;
+  stroke: #2563eb;
+}
+.architecture .card {
+  fill: #fafaf9;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.architecture .part:hover > .card {
+  stroke: var(--line-2);
+  filter: none;
+}
+.architecture .card-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  fill: var(--ink-2);
+}
+.architecture .card-link {
+  font-size: 12px;
+  fill: var(--ink-3);
+}
+.architecture .part:hover .card-link {
+  fill: var(--ink);
 }
 .architecture .box-title {
-  font-size: 14px;
-  font-weight: 650;
+  font-size: 13.5px;
+  font-weight: 600;
+  fill: var(--ink);
 }
 .architecture .box-sub {
   font-size: 11.5px;
-  opacity: 0.8;
+  fill: var(--ink-3);
 }
 .architecture .wire {
   fill: none;
-  stroke: #6b6b78;
-  stroke-width: 1.6;
+  stroke: #a8a29e;
+  stroke-width: 1.25;
 }
 .architecture .bar-label,
 .architecture .chip-text {
@@ -48,41 +78,39 @@
   fill: var(--ink);
 }
 .architecture .bar-value,
-.architecture .thumb-label,
+.architecture .thumb-label {
+  font-size: 11px;
+  fill: var(--ink-3);
+}
 .architecture .lane-label {
   font-size: 11px;
-  fill: var(--ink-2);
-}
-.architecture .lane-label {
-  font-style: italic;
-}
-.architecture .pulse {
-  fill: #d6604d;
+  fill: var(--ink-3);
+  letter-spacing: 0.02em;
 }
 .architecture .branch.off .part .box {
-  opacity: 0.35;
-  stroke-dasharray: 5 4;
+  opacity: 0.4;
+  stroke-dasharray: 4 3;
 }
 .architecture .branch.off .wire {
-  stroke: #b9b9c4;
-  stroke-dasharray: 4 4;
+  stroke: #d6d3d1;
+  stroke-dasharray: 3 3;
 }
 .architecture .skip-cut {
-  stroke-width: 6;
-  stroke-dasharray: 5 5;
+  stroke: #fafaf9;
+  stroke-width: 5;
+  stroke-dasharray: 4 4;
 }
 .architecture .normal-tick {
-  fill: #1d1d24;
+  fill: var(--ink);
 }
 .architecture .switch-label {
   font-size: 10.5px;
-  font-style: italic;
-  fill: var(--ink-2);
+  fill: var(--ink-3);
 }
 .architecture .flash-ring {
   fill: none;
-  stroke: #f5a623;
-  stroke-width: 4;
+  stroke: #f59e0b;
+  stroke-width: 3;
   opacity: 0;
   pointer-events: none;
 }
