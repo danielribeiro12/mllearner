@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { WORD_GROUPS } from '../app/wordGroups'
 import { encode, forward } from '../engine'
 import { fixtureWeights } from '../fixtures/fixtureTrace'
-import { CHALLENGE_PARTS, CHALLENGE_TEXT, chanceOf, topGuesses } from './challenge'
+import { CHALLENGE_PARTS, CHALLENGE_TEXT, chanceOf, topGuesses } from './puzzle'
 
 // The challenge page's wording relies on these facts about the trained model. If retraining breaks one,
 // pick another sentence or reword the page.

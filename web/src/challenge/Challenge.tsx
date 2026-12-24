@@ -6,7 +6,7 @@ import { useProgress } from '../lessons/progress'
 import { paths } from '../modules/routes'
 import { useZoomTo } from '../modules/zoom/useZoomTo'
 import { useViewStore } from '../store/viewStore'
-import { CHALLENGE_PARTS, CHALLENGE_TEXT, chanceOf, topGuesses } from './challenge'
+import { CHALLENGE_PARTS, CHALLENGE_TEXT, chanceOf, topGuesses } from './puzzle'
 import './challenge.css'
 
 /** The opening page: switch off one part of a real model and see whether it still says "cheese". */
