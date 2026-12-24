@@ -262,7 +262,7 @@ Under `prefers-reduced-motion`, `TimelineControls` seeks instead of tweening.
 | Accessibility | Keyboard-navigable grids, screen reader summaries, color checks (RdBu is color-blind safe; token hues need checking) |
 | Performance | Profile the largest views; PixiJS only if SVG is measurably too slow |
 | Playwright | Screenshot tests of key timeline frames |
-| Deploy | Static host with SPA fallback (Cloudflare Pages or Netlify) |
+| Deploy | Static host with SPA fallback (Cloudflare Pages or Netlify). Config and README are ready; see "Launch version" |
 
 ## 6. Flags: where I'd change the brief
 
@@ -379,7 +379,7 @@ Built after M1, pulling forward the parts of M2/M3 that let learners experiment:
 
 | Feature | Where | What it reads |
 |---|---|---|
-| Type your own sentence | Header text box, examples menu, clickable vocabulary | `tokenize()` (engine) reports `<unk>` words and words past the 16-token context |
+| Build your own sentence | Header word picker (add, change or remove words) and examples menu | `tokenize()` (engine) reports `<unk>` words and words past the 16-token context |
 | Generate text | `/generate` (from the prediction box and the header) | `sampleNext()` (engine): temperature, top-k, a seeded draw `u`; the picked word is appended to the sentence, which reruns the model |
 | Knockouts | Switches on every branch and skip in the overview, per head in the attention view; header status with Restore all | `forward(w, ids, { knockouts })`; the header compares against a second, untouched run |
 | Follow a token | `/token` (header) | `*.stream_size`, `*.edit_size`, `lens.*.probs` for the focused token |
@@ -388,7 +388,8 @@ Decisions made here:
 
 - Sampling is a pure engine function over the `unembed` row, not traced events: it has no PyTorch counterpart to
   golden-test, so it is unit-tested instead (temperature 1 with every word kept equals the traced `probs`).
-- The sentence lives in the view store (not the URL). Generation appends to it, so every view follows the text.
+- The sentence lives in the view store; the URL mirrors it (see "Launch version"). Generation appends to it, so every
+  view follows the text.
 - A knockout replaces the unit's tensor with zeros (`op: "ablate"`), not its mean. Units: each head, each sublayer
   branch, each skip connection.
 - The logit lens reuses the trained final LayerNorm and unembedding. On "the mouse ate the" it shows the guess
@@ -483,3 +484,23 @@ replaces `ZoomStage`'s colored panel.
 - Decision: the camera uses CSS transforms on the two live views, not GSAP Flip, because the two views are different
   DOM trees, so there is no shared element for Flip to morph. Browser scroll restoration is off; the camera owns
   scrolling.
+
+## Launch version
+
+What a first-time visitor needs, built before M4 and M5:
+
+- **Opening challenge** (`/challenge`, `web/src/challenge/`). "the mouse ate the" → cheese (53%). Of the four sublayers,
+  only block 1's attention changes the top guess when switched off. `challenge.test.ts` checks every claim the page's
+  wording makes, so retraining can't quietly break it. It is a page of its own in the Shell, not a `VizModule`: it has
+  no scope or timeline. A first load of the bare `/` goes there until the learner finishes or skips it; links to a view
+  or an experiment go straight to it.
+- **Experiment links** (`web/src/store/shareUrl.ts`). `?text=…&off=block1.attn,block2.attn.head1`, with 1-based numbers like the
+  zoom paths. The URL is read once, on load; then the store is the truth and the URL follows it, so going back a zoom
+  level keeps the sentence and switches. Temperature and top-k are not in the link.
+- **Word picker** instead of a text box. Free typing mostly produced `<unk>`, because the model knows 54 words. The picker
+  offers only those, grouped (`app/wordGroups.ts`, tested against the vocabulary), and says why there are so few. A
+  hand-written link can still contain unknown words; they become `<unk>` with a note.
+- **Default sentence:** "the mouse ate the", because its prediction is confident and depends visibly on attention.
+- **Phones** (up to 760 px). The overview is drawn top to bottom (`VerticalDiagram`, sharing `diagramParts.tsx` with the wide
+  one and using the same flow steps), the header scrolls away, and wide grids scroll inside their section.
+- **Link preview.** `web/public/preview.png` with Open Graph tags; `SITE_URL` makes the image address absolute.

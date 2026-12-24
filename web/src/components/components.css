@@ -98,7 +98,9 @@
   background: var(--surface-2);
 }
 .timeline-controls button[aria-label='Play'],
-.timeline-controls button[aria-label='Pause'] {
+.timeline-controls button[aria-label='Pause'],
+.timeline-controls button[aria-label='Play']:hover:not(:disabled),
+.timeline-controls button[aria-label='Pause']:hover:not(:disabled) {
   background: var(--ink);
   color: #fff;
 }

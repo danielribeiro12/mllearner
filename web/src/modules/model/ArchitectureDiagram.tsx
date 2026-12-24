@@ -1,14 +1,10 @@
-import { createContext, useContext, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
-import { KIND_COLORS, tokenColor } from '../../components/colors'
-import { formatPct, rowOf, topK } from '../../components/display'
-import { FlowDots } from '../../components/FlowDots'
+import { tokenColor } from '../../components/colors'
 import { KnockSwitch } from '../../components/KnockSwitch'
-import { unitLabel, useBaseline } from '../../components/knockouts'
-import { HeatmapCells } from '../../components/MiniHeatmap'
+import { unitLabel } from '../../components/knockouts'
 import type { Trace } from '../../engine'
 import { useViewStore } from '../../store/viewStore'
-import { useZoomTo } from '../zoom/useZoomTo'
-import type { Part } from './parts'
+import { ArrowMarker, Box, PartG, Plus, Prediction, Thumb, Wire } from './diagramParts'
+import { PLUS_R, TokenCount } from './diagramShared'
 import { layerCount, modelParts } from './parts'
 
 /**
@@ -17,7 +13,6 @@ import { layerCount, modelParts } from './parts'
  * network branches down; each returns into a ⊕ on the lane.
  */
 const LANE = 330
-const PLUS_R = 10
 const BRANCH = 204 // from a branch point on the lane to its ⊕
 const F_W = 178 // attention / feed-forward box
 const F_H = 120
@@ -34,95 +29,6 @@ interface DiagramProps {
   trace: Trace
 }
 
-/** Tokens in the sentence: one data packet per token on every wire. */
-const TokenCount = createContext(0)
-
-function PartG({ part, order, children }: { part: Part; order?: number; children: ReactNode }) {
-  const zoomTo = useZoomTo()
-  const go = (e: MouseEvent<SVGGElement> | KeyboardEvent<SVGGElement>) => zoomTo(part.to, e.currentTarget)
-  return (
-    <g
-      className="part"
-      data-zoom-to={part.to}
-      data-flow={part.flow}
-      data-order={order}
-      tabIndex={0}
-      role="link"
-      aria-label={`${part.title}. Zoom in.`}
-      onClick={go}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          go(e)
-        }
-      }}
-    >
-      {children}
-    </g>
-  )
-}
-
-function Box({ x, y, w, h, part, children }: { x: number; y: number; w: number; h: number; part: Part; children?: ReactNode }) {
-  const c = KIND_COLORS[part.kind]
-  const tall = h >= 60
-  const titleY = tall ? y + 22 : part.sub ? y + h / 2 - 3 : y + h / 2 + 4.5
-  return (
-    <>
-      <rect className="box" x={x} y={y} width={w} height={h} rx={8} fill="#fff" stroke={c.border} strokeWidth={1} />
-      <FlashRing x={x} y={y} w={w} h={h} rx={8} />
-      <rect x={x + 12} y={titleY - 8} width={7} height={7} rx={1.5} fill={c.ink} />
-      <text x={x + 25} y={titleY} className="box-title">
-        {part.title}
-      </text>
-      {part.sub && (
-        <text x={x + 25} y={tall ? y + 38 : y + h / 2 + 13} className="box-sub">
-          {part.sub}
-        </text>
-      )}
-      {children}
-    </>
-  )
-}
-
-/** Glows when data arrives at a box: flash = computed. Invisible until a flow timeline flashes it. */
-function FlashRing({ x, y, w, h, rx }: { x: number; y: number; w: number; h: number; rx: number }) {
-  return <rect className="flash-ring" x={x - 3} y={y - 3} width={w + 6} height={h + 6} rx={rx + 3} />
-}
-
-function Plus({ cx, cy, flow, order }: { cx: number; cy: number; flow: string; order?: number }) {
-  return (
-    <g data-flow={flow} data-order={order} pointerEvents="none">
-      <circle className="flash-ring" cx={cx} cy={cy} r={PLUS_R + 4} />
-      <circle cx={cx} cy={cy} r={PLUS_R} fill="#fff" stroke="#a8a29e" strokeWidth={1} />
-      <path d={`M${cx - 4.5} ${cy}H${cx + 4.5}M${cx} ${cy - 4.5}V${cy + 4.5}`} stroke="#44403c" strokeWidth={1.4} />
-    </g>
-  )
-}
-
-/** An arrow along which data flows; `off` wires (knocked out) carry no packets. */
-function Wire({ d, flow, order, off }: { d: string; flow: string; order?: number; off?: boolean }) {
-  const n = useContext(TokenCount)
-  return (
-    <>
-      <path data-flow={flow} data-order={order} d={d} className="wire" markerEnd="url(#arrow)" />
-      {!off && <FlowDots d={d} n={n} flow={flow} order={order} />}
-    </>
-  )
-}
-
-/** The thumbnail of a part's output tensor, fitted into a box height. */
-function Thumb({ trace, id, x, y, maxH, maxW = 150, flow, order }: { trace: Trace; id: string; x: number; y: number; maxH: number; maxW?: number; flow?: string; order?: number }) {
-  const e = trace.get(id)
-  const rows = e.shape.length === 1 ? 1 : e.shape[0]
-  const cols = e.shape[e.shape.length - 1]
-  const cell = Math.min(6, maxH / rows, maxW / cols)
-  return (
-    <g data-flow={flow} data-order={order}>
-      <HeatmapCells data={e.data} shape={e.shape} cell={cell} x={x} y={y} />
-    </g>
-  )
-}
-
 /**
  * The GPT architecture, drawn like a textbook diagram, with real data in every
  * box. Data flows left to right; attention branches up, feed-forward down.
@@ -131,7 +37,6 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
   const nLayer = layerCount(trace.events.keys())
   const parts = modelParts(nLayer)
   const T = trace.tokens.length
-  const baseline = useBaseline()
   const { knockouts, toggleKnockout } = useViewStore()
   const isOff = (unit: string) => knockouts.includes(unit)
 
@@ -176,20 +81,10 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
     lane.push({ x: branches[0].x0 + BRANCH, flow: `block-${b}-attn` }, { x: branches[1].x0 + BRANCH, flow: `block-${b}-ffn` })
   }
 
-  const last = T - 1
-  const probs = rowOf(trace.get('probs').data, trace.vocab.length, last)
-  const best = topK(probs, 5)
-  const normal = baseline && rowOf(baseline.get('probs').data, trace.vocab.length, last)
-  const BAR = 150
-
   return (
     <TokenCount.Provider value={T}>
     <svg className="architecture" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="GPT architecture diagram">
-      <defs>
-        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M0 0L10 5L0 10z" fill="#a8a29e" />
-        </marker>
-      </defs>
+      <ArrowMarker />
 
       {/* Input tokens */}
       <PartG part={parts.tokens} order={0}>
@@ -311,40 +206,7 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
       <Thumb trace={trace} id="unembed" x={outX} y={LANE + 62} maxH={48} maxW={OUT_W} flow="output" order={1} />
       <Wire d={`M${outX + OUT_W / 2} ${LANE - 28}V${predY + predH + 2}`} flow="predict" order={0} />
 
-      {/* Prediction */}
-      <PartG part={parts.predict} order={1}>
-        <rect className="box" x={predX} y={predY} width={predW} height={predH} rx={10} fill="#fff" stroke={KIND_COLORS.out.border} strokeWidth={1} />
-        <FlashRing x={predX} y={predY} w={predW} h={predH} rx={10} />
-        <rect x={predX + 14} y={predY + 16} width={7} height={7} rx={1.5} fill={KIND_COLORS.out.ink} />
-        <text x={predX + 27} y={predY + 24} className="box-title">
-          Next-token prediction
-        </text>
-        <text x={predX + 27} y={predY + 41} className="box-sub">
-          {normal ? 'ticks: with nothing switched off' : `after “${trace.tokens[last]}”`}
-        </text>
-        {best.map((v, k) => {
-          const by = predY + 60 + k * 21
-          const w = probs[v] * BAR
-          const barX = predX + 84
-          return (
-            <g key={v}>
-              <text x={barX - 10} y={by + 10} textAnchor="end" className="bar-label">
-                {trace.vocab[v]}
-              </text>
-              <rect x={barX} y={by} width={BAR} height={12} rx={2} fill="#f1f0ee" />
-              <rect x={barX} y={by} width={Math.max(w, 1.5)} height={12} rx={2} fill={k === 0 ? '#c2410c' : '#a8a29e'} />
-              {normal && <rect className="normal-tick" x={barX + normal[v] * BAR - 1} y={by - 2} width={2} height={16} />}
-              <text x={barX + BAR + 8} y={by + 10} className="bar-value">
-                {formatPct(probs[v])}
-                {normal && ` (was ${formatPct(normal[v])})`}
-              </text>
-            </g>
-          )
-        })}
-        <text x={predX + predW - 14} y={predY + predH - 12} className="card-link" textAnchor="end">
-          Generate text ›
-        </text>
-      </PartG>
+      <Prediction part={parts.predict} trace={trace} x={predX} y={predY} w={predW} h={predH} order={1} />
     </svg>
     </TokenCount.Provider>
   )

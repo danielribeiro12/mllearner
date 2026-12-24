@@ -51,7 +51,7 @@ npm run dev        # dev server; the demo is at /
 npm test           # Vitest in watch mode; `npx vitest run` runs once
 npm run ladle      # component workbench
 npm run build      # tsc -b + production build
-npm run lint       # oxlint
+npm run lint       # oxlint; keep it free of warnings
 ```
 
 ## Conventions

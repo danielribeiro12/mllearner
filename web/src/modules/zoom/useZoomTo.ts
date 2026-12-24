@@ -1,10 +1,12 @@
 import { useCallback } from 'react'
 import { useNavigate } from 'react-router'
+import { writeExperiment } from '../../store/shareUrl'
 import { useViewStore } from '../../store/viewStore'
 
 /**
  * Navigate to a zoom level. Given the clicked element, the camera flies into
- * it; without one, the camera finds the way from the boxes on screen.
+ * it; without one, the camera finds the way from the boxes on screen. The
+ * sentence and switches stay in the URL (see store/shareUrl.ts).
  */
 export function useZoomTo() {
   const navigate = useNavigate()
@@ -17,7 +19,8 @@ export function useZoomTo() {
       } else {
         setZoom(null)
       }
-      navigate(to)
+      const { text, knockouts } = useViewStore.getState()
+      navigate({ pathname: to, search: writeExperiment(window.location.search, { text, knockouts }) })
     },
     [navigate, setZoom],
   )

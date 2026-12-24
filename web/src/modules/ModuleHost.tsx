@@ -1,5 +1,6 @@
 import { gsap } from 'gsap'
 import { useEffect, useRef, useState } from 'react'
+import { useIsNarrow } from '../components/useIsNarrow'
 import { TimelineControls } from '../components/TimelineControls'
 import type { Trace } from '../engine'
 import type { VizModule } from './types'
@@ -19,6 +20,8 @@ const BUILD_DELAY_MS = 60
  * learner presses play, steps or scrubs.
  */
 export function ModuleHost({ module, trace, scope }: ModuleHostProps) {
+  // Some views draw themselves differently on a phone, which needs a new timeline.
+  const narrow = useIsNarrow()
   const root = useRef<HTMLDivElement>(null)
   const [timeline, setTimeline] = useState<gsap.core.Timeline | null>(null)
 
@@ -43,7 +46,7 @@ export function ModuleHost({ module, trace, scope }: ModuleHostProps) {
       ctx?.revert()
       setTimeline(null)
     }
-  }, [module, trace, scope])
+  }, [module, trace, scope, narrow])
 
   return (
     <section className="module-host" aria-label={module.title}>

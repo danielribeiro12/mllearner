@@ -11,7 +11,8 @@ interface ModelState {
   weights: ModelWeights | null
   sentences: TestSentence[]
   error: string | null
-  load(): Promise<void>
+  /** `onLoaded` runs with the weights just before the model counts as ready. */
+  load(onLoaded?: (weights: ModelWeights) => void): Promise<void>
 }
 
 const url = (path: string) => `${import.meta.env.BASE_URL}model/${path}`
@@ -28,7 +29,7 @@ export const useModelStore = create<ModelState>((set, get) => ({
   weights: null,
   sentences: [],
   error: null,
-  async load() {
+  async load(onLoaded) {
     if (get().status !== 'idle') return
     set({ status: 'loading' })
     try {
@@ -36,7 +37,9 @@ export const useModelStore = create<ModelState>((set, get) => ({
         fetchJson<WeightsFile>('weights.json'),
         fetchJson<TestSentence[]>('golden/index.json'),
       ])
-      set({ status: 'ready', weights: parseWeights(file), sentences })
+      const weights = parseWeights(file)
+      onLoaded?.(weights)
+      set({ status: 'ready', weights, sentences })
     } catch (e) {
       set({ status: 'error', error: e instanceof Error ? e.message : String(e) })
     }

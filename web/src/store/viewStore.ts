@@ -1,6 +1,11 @@
 import { create } from 'zustand'
 import type { SampleSettings } from '../engine'
-import { useModelStore } from './modelStore'
+
+/**
+ * The sentence shown until the learner changes it. The model is unusually sure of
+ * its next word (cheese), and needs attention to get it, so switches have visible effects.
+ */
+export const DEFAULT_TEXT = 'the mouse ate the'
 
 /** The box a zoom started from, so the camera can fly into it. */
 export interface ZoomOrigin {
@@ -9,7 +14,7 @@ export interface ZoomOrigin {
 
 /** What the learner is looking at. The zoom path itself lives in the URL. */
 interface ViewState {
-  /** The sentence being run; null until the learner types, which means the first example. */
+  /** The sentence being run; null until the learner changes it, which means DEFAULT_TEXT. */
   text: string | null
   /** Token position in focus; null means the last token (the one being predicted from). */
   selectedToken: number | null
@@ -44,9 +49,7 @@ export const useViewStore = create<ViewState>((set) => ({
   setZoom: (zoom) => set({ zoom }),
 }))
 
-/** The sentence in use: what the learner typed, or the first example until they type. */
+/** The sentence in use: the learner's own, or the default until they change it. */
 export function useSentenceText(): string {
-  const typed = useViewStore((s) => s.text)
-  const first = useModelStore((s) => s.sentences[0]?.text)
-  return typed ?? first ?? ''
+  return useViewStore((s) => s.text) ?? DEFAULT_TEXT
 }

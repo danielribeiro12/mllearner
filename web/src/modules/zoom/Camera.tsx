@@ -60,7 +60,8 @@ export function Camera({ viewKey, header, children }: CameraProps) {
     settled.current = viewKey
     const clicked = useViewStore.getState().zoom?.rect
     useViewStore.getState().setZoom(null)
-    const top = header.current?.getBoundingClientRect().bottom ?? 0
+    // On a phone the header scrolls away with the page.
+    const top = Math.max(0, header.current?.getBoundingClientRect().bottom ?? 0)
     const outContent = outEl.firstElementChild as HTMLElement
     const inContent = inEl.firstElementChild as HTMLElement
     const outRect = outContent.getBoundingClientRect()
