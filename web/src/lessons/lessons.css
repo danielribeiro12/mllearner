@@ -208,3 +208,8 @@
   color: var(--ink-3);
   margin-right: 6px;
 }
+/* A long equation scrolls by itself instead of widening the page on a phone. */
+.lesson-body .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}

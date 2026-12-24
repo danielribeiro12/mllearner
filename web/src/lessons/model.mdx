@@ -9,13 +9,13 @@ ChatGPT's models, with 16 numbers per word instead of thousands), running on you
 
 <Live fact="model-predict" />
 
-### Reading the diagram, left to right
+### Reading the diagram, from your sentence to the guess
 
 1. **Tokenized text.** The sentence is split into **tokens**, here whole words. `<bos>` marks the beginning of the
    text.
 2. **Embeddings.** A computer can only do arithmetic, so each token becomes a **vector**: a list of 16 numbers
    (the little colored strips; red is positive, blue negative).
-3. **The residual stream** is the line running through the middle. It carries one vector per token, and every part of the model
+3. **The residual stream** is the line running through the whole model. It carries one vector per token, and every part of the model
    reads from it and *adds* its result back at a ⊕.
 4. **Transformer blocks** (two here). In each, **attention** lets tokens share information with each other, and the
    **feed-forward network** lets each token process what it gathered. A **LayerNorm** tidies the numbers before
@@ -23,7 +23,7 @@ ChatGPT's models, with 16 numbers per word instead of thousands), running on you
 5. **Output.** A last LayerNorm, then the **output layer** turns each vector into a score for every word, and
    softmax turns the scores into probabilities.
 
-In each block, attention branches up off the stream and the feed-forward network branches down; each comes back into a ⊕. Click any box to fly into it. The switches take a part out so you can see what the model loses without it.
+In each block, attention and the feed-forward network branch off the stream, and each comes back into it at a ⊕. Click any box to fly into it. The switches take a part out so you can see what the model loses without it.
 
 ### Words to know
 
