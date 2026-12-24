@@ -6,14 +6,14 @@ import { Stepper } from '../components/Stepper'
 import { ScoreDetail, SoftmaxDetail } from '../details/prediction'
 import { useViewStore } from '../store/viewStore'
 import { useExperiment } from './experiment'
-import { journey } from './journey'
+import { guessStops } from './guessStops'
 import { Page, Panel } from './Page'
 
 /** How the guess builds up: what the model would say if it stopped after each part. */
 export function PredictionPage() {
   const { trace, selected } = useExperiment()
   const { setText, toggleKnockout } = useViewStore()
-  const stops = journey(trace, selected)
+  const stops = guessStops(trace, selected)
   // Guesses stay hidden until their step is reached, and start over with a new sentence or word.
   const run = `${trace.ids.join(',')}:${selected}`
   const [at, setAt] = useState({ run, step: 0, seen: 0 })

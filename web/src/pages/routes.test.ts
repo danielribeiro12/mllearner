@@ -30,6 +30,10 @@ describe('routes', () => {
     expect(resolve(to, 2)).not.toBeNull()
   })
 
+  it('sends the old challenge into the journey, which now ends with it', () => {
+    expect(movedTo('/challenge')).toBe('/journey')
+  })
+
   it('leaves current pages alone', () => {
     for (const p of PAGES) expect(movedTo(p.path)).toBeNull()
   })

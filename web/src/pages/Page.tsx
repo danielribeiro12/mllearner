@@ -5,6 +5,7 @@ import { DetailDialog, type Detail } from '../details/DetailDialog'
 import { useDetail } from '../details/useDetail'
 import { ZoomButton } from '../details/ZoomButton'
 import { Checkpoint } from '../questions/Checkpoint'
+import { useProgress } from '../store/progress'
 import { useZoomTo } from '../zoom/useZoomTo'
 import { PAGES, type PageId } from './routes'
 
@@ -18,8 +19,6 @@ interface PageProps {
   title: string
   /** One or two plain sentences: the page's single idea. */
   lead: ReactNode
-  /** Off for the challenge, which has its own fixed sentence. */
-  sentence?: boolean
   /** One-click experiments. */
   tryThis?: readonly TryThis[]
   /** The mechanics behind the page, hidden until someone zooms in. */
@@ -37,8 +36,9 @@ interface PageProps {
  * sentence, something to play with, things to try, ways to zoom in, a quick
  * question, the proper names, and the way on.
  */
-export function Page({ id, title, lead, sentence = true, tryThis = [], details = [], question, terms = [], children }: PageProps) {
+export function Page({ id, title, lead, tryThis = [], details = [], question, terms = [], children }: PageProps) {
   const zoomTo = useZoomTo()
+  const unlocked = useProgress((s) => s.unlocked)
   const { id: detailId, close } = useDetail()
   const detail = details.find((d) => d.id === detailId)
   const at = PAGES.findIndex((p) => p.id === id)
@@ -47,18 +47,14 @@ export function Page({ id, title, lead, sentence = true, tryThis = [], details =
     <article className="page-body">
       <header className="page-head">
         <p className="page-step">
-          Step {at + 1} of {PAGES.length}
+          Explore
         </p>
         <h1>{title}</h1>
         <p className="page-lead">{lead}</p>
       </header>
 
-      {sentence && (
-        <>
-          <SentenceBuilder />
-          <KnockoutStatus />
-        </>
-      )}
+      <SentenceBuilder />
+      <KnockoutStatus />
 
       {children}
 
@@ -100,20 +96,29 @@ export function Page({ id, title, lead, sentence = true, tryThis = [], details =
         </details>
       )}
 
-      <nav className="pager" aria-label="Previous and next page">
-        {prev ? (
-          <button type="button" className="btn" onClick={() => zoomTo(prev.path)}>
-            ← {prev.tab}
+      {unlocked ? (
+        <nav className="pager" aria-label="Previous and next page">
+          {prev ? (
+            <button type="button" className="btn" onClick={() => zoomTo(prev.path)}>
+              ← {prev.tab}
+            </button>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <button type="button" className="btn primary" onClick={() => zoomTo(next.path)}>
+              Next: {next.tab} →
+            </button>
+          )}
+        </nav>
+      ) : (
+        <nav className="pager" aria-label="Journey">
+          <p>This page is one stop on a guided journey through the model.</p>
+          <button type="button" className="btn primary" onClick={() => zoomTo('/journey')}>
+            Take the journey
           </button>
-        ) : (
-          <span />
-        )}
-        {next && (
-          <button type="button" className="btn primary" onClick={() => zoomTo(next.path)}>
-            Next: {next.tab} →
-          </button>
-        )}
-      </nav>
+        </nav>
+      )}
 
       {detail && <DetailDialog key={detail.id} detail={detail} onClose={close} />}
     </article>

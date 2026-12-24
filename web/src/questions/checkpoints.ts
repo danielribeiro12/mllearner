@@ -6,7 +6,7 @@ import { formatPct, rowOf, topK, wordLabel } from '../components/display'
 import { chanceOf, topGuesses } from '../components/guesses'
 import { unitLabel } from '../components/knockouts'
 import { forward, nearestWords, sampleNext, type ModelWeights, type Trace } from '../engine'
-import { journey } from '../pages/journey'
+import { guessStops } from '../pages/guessStops'
 
 export interface CheckpointContext {
   trace: Trace
@@ -51,7 +51,7 @@ const loudest = (t: Trace, position: number) => {
 const neighbours = (t: Trace) => [last(t) - 1, last(t)] as const
 
 const settled = (t: Trace) => {
-  const stops = journey(t, last(t))
+  const stops = guessStops(t, last(t))
   const answer = topK(stops.at(-1)!.lens, 1)[0]
   return { stops, answer, first: stops.find((s) => topK(s.lens, 1)[0] === answer)! }
 }

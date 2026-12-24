@@ -12,7 +12,7 @@ export interface Detail {
 }
 
 /** A zoomed-in view, over the page it belongs to. */
-export function DetailDialog({ detail, onClose }: { detail: Detail; onClose(): void }) {
+export function DetailDialog({ detail, onClose, closeLabel = 'Zoom out' }: { detail: Detail; onClose(): void; closeLabel?: string }) {
   const dialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export function DetailDialog({ detail, onClose }: { detail: Detail; onClose(): v
         <div className="detail-head">
           <h2 id="detail-title" tabIndex={-1}>{detail.title}</h2>
           <button type="button" className="btn small" onClick={onClose}>
-            Zoom out
+            {closeLabel}
           </button>
         </div>
         <p className="panel-hint">{detail.lead}</p>

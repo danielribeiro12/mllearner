@@ -1,21 +1,22 @@
-/** The site's pages, in learning order, and their URLs. Block numbers in URLs are 1-based for people. */
-export type PageId = 'challenge' | 'overview' | 'words' | 'attention' | 'neurons' | 'prediction' | 'write'
+/** The pages that open after the journey (see journey/), and their URLs. Block numbers in URLs are 1-based for people. */
+export type PageId = 'overview' | 'words' | 'attention' | 'neurons' | 'prediction' | 'write'
 
 export interface PageInfo {
   id: PageId
   /** Label in the top navigation. */
   tab: string
   path: string
+  /** What it's for, in a few words. */
+  blurb: string
 }
 
 export const PAGES: readonly PageInfo[] = [
-  { id: 'challenge', tab: 'Challenge', path: '/challenge' },
-  { id: 'overview', tab: 'Overview', path: '/' },
-  { id: 'words', tab: 'Words', path: '/words' },
-  { id: 'attention', tab: 'Attention', path: '/attention' },
-  { id: 'neurons', tab: 'Neurons', path: '/neurons' },
-  { id: 'prediction', tab: 'Prediction', path: '/prediction' },
-  { id: 'write', tab: 'Write', path: '/write' },
+  { id: 'overview', tab: 'Overview', path: '/overview', blurb: 'The whole model on one page' },
+  { id: 'words', tab: 'Words', path: '/words', blurb: 'Look up any word’s numbers' },
+  { id: 'attention', tab: 'Attention', path: '/attention', blurb: 'Arrows for your own sentence' },
+  { id: 'neurons', tab: 'Neurons', path: '/neurons', blurb: 'See what each one reacts to' },
+  { id: 'prediction', tab: 'Prediction', path: '/prediction', blurb: 'Watch a guess take shape' },
+  { id: 'write', tab: 'Write', path: '/write', blurb: 'Let the model write with you' },
 ]
 
 export const pageOf = (id: PageId): PageInfo => PAGES.find((p) => p.id === id)!
@@ -45,6 +46,7 @@ export function movedTo(pathname: string): string | null {
   if (m) return blockPath(m[2] === 'mlp' ? 'neurons' : 'attention', Number(m[1]) - 1)
   if (/^\/embed(\/|$)/.test(pathname)) return '/words'
   if (/^\/(output|token|final-norm)(\/|$)/.test(pathname)) return '/prediction'
+  if (/^\/challenge(\/|$)/.test(pathname)) return '/journey'
   if (/^\/generate(\/|$)/.test(pathname)) return '/write'
   return null
 }
