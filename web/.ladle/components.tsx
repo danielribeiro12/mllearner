@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
-import 'katex/dist/katex.min.css'
+import '@fontsource-variable/inter'
 import '../src/index.css'
 import '../src/app/app.css'
 

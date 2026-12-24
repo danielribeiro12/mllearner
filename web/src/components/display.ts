@@ -2,17 +2,16 @@
  * Display transforms: rearranging and ordering traced values for drawing.
  * None of these produce new model values.
  */
+import { BOS, UNK } from '../engine'
+
+/** A token as people read it: the model's two special tokens get plain names. */
+export function wordLabel(token: string): string {
+  return token === BOS ? 'start' : token === UNK ? 'unknown' : token
+}
 
 /** Row r of a row-major [rows, cols] array. */
 export function rowOf(data: Float32Array, cols: number, r: number): Float32Array {
   return data.subarray(r * cols, (r + 1) * cols)
-}
-
-/** The same values laid out transposed, e.g. to draw Kᵀ next to Q. */
-export function transposed(data: ArrayLike<number>, rows: number, cols: number): Float32Array {
-  const out = new Float32Array(rows * cols)
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out[c * rows + r] = data[r * cols + c]
-  return out
 }
 
 /** Indices of the k largest values, largest first. */

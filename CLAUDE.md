@@ -1,37 +1,31 @@
 # LLM Zoom
 
-An interactive web app that teaches how a GPT-style LLM works by zooming from the generate loop down to single
-multiply-adds, using real data from a tiny trained model. The plan, module graph, trace scope table and milestones are
-in [docs/PLAN.md](docs/PLAN.md). Read it before adding a module or a traced op.
+A website that shows beginners how a language model works, using a tiny GPT that really runs in the browser. Seven short
+pages, one idea each. Design notes and decisions are in [docs/PLAN.md](docs/PLAN.md).
 
 ## Principles (non-negotiable)
 
-1. **One real model, one sentence, all levels.** Every number on screen comes from a real forward pass of the tiny
-   model. Zooming into a box shows that box's exact tensors.
-2. **Never let a viz module compute values. Read the trace.** The engine (`web/src/engine`) runs the forward pass and
-   records every op; modules only replay it. If a view needs a number that isn't in the trace (a norm, a sampled
-   token, a LayerNorm mean), add a traced event to the engine and its golden test. Don't compute it in the component.
-   Layout and display transforms (color scale range, positions) are fine.
-3. Tensors are grids of cells on a diverging scale (blue negative, white zero, red positive) with a shape badge such
-   as `[3 × 16]`. Use `TensorGrid`.
-4. Each token keeps one hue (by position) at every level. Use `TokenChip` or `tokenColor()`.
-5. Motion means something: slide = data moves, flash = computed, fade = masked. Every animation can be stepped,
-   paused, reversed and scrubbed, and respects `prefers-reduced-motion`.
-6. Hovering a cell shows its value and, from M2, its provenance.
-7. Modularity: each visualization is a self-contained `VizModule`. A variant (RoPE, RMSNorm, SwiGLU, KV cache, MoE)
-   is a new module, not an edit to existing ones.
+1. **Easy to understand comes first.** One idea per page, plain words, no formulas or matrices. If something needs a
+   paragraph of explanation, simplify it or leave it out. Technical terms go in a page's "The proper names" list.
+2. **Every page has the same shape.** Use `Page` and `Panel` (`web/src/pages/Page.tsx`): title and idea, your sentence, one
+   interactive panel, "Try this", a quick question, the proper names, previous and next.
+3. **Every page has something to do**, and it reacts at once to the sentence and the switches.
+4. **Every number on screen is real.** It comes from the trace of a forward pass or the trained weights. New calculations go in
+   the engine (`web/src/engine`) with a test, not in a component. Layout and rounding are fine in components.
+5. **One set of building blocks.** One button (`.btn`), one bar chart (`GuessBars`), one switch, one stepper, one accent color for
+   "look here". Styles live in `web/src/app/app.css`.
+6. Each word in a sentence keeps one hue (by position) everywhere. Use `TokenChip` or `tokenColor()`. Show tokens through
+   `wordLabel()`, so `<bos>` reads "start".
+7. Animations can be stepped and paused (`Stepper`) and respect `prefers-reduced-motion`.
+8. Wording that states a fact about the model needs a test (see `puzzle.test.ts`), so retraining can't make it false.
 
 ## Stack
 
 - `training/`: Python 3.13 + PyTorch via uv (deps pinned in `pyproject.toml` / `uv.lock`).
-- `web/`: Vite + React + TypeScript (strict), Zustand, React Router (zoom path = URL).
-- Rendering: SVG through React. D3 only for math helpers (d3-scale, d3-scale-chromatic, d3-shape); React owns the
-  DOM. No Three.js. PixiJS only if profiling demands it.
-- Animation: GSAP timelines with one label per step (the label marks the state after the step), plus Flip for zoom
-  morphs.
-- Content: MDX lessons with KaTeX (`$...$` works in MDX).
-- Testing: Vitest (unit + golden), Ladle for developing components in isolation, Playwright later.
-- Static hosting, no backend. Progress goes in localStorage.
+- `web/`: Vite + React + TypeScript (strict), Zustand, React Router. SVG and CSS through React; GSAP only for the camera
+  that flies between pages.
+- Testing: Vitest (unit + golden), Ladle for components in isolation.
+- Static hosting, no backend.
 
 ## Commands
 
@@ -61,9 +55,7 @@ npm run lint       # oxlint; keep it free of warnings
 - Changing the model, its forward pass or the tokenizer means changing `training/model.py` (or `common.py`) **and**
   `web/src/engine/forward.ts` (or `tokenizer.ts`) together, then re-exporting weights and goldens.
 - Scope names follow the table in docs/PLAN.md §3. New traced values get a row there.
-- A module's `timeline` selects targets only inside the `root` it is given, through `gsap.utils.selector(root)`.
-- Register new modules in `web/src/modules/index.ts`. A module's `children` must name registered modules (a test
-  checks this).
-- Keep files small and focused. Don't abstract beyond the interfaces in PLAN.md.
+- A new page goes in `web/src/pages/routes.ts` and `Shell.tsx`. If a page's URL changes, add the old one to `movedTo()`.
+- Keep files small and focused. Don't abstract before there are two uses.
 - Ambiguous requirement: pick the simplest option, record it under "Decisions" in PLAN.md, and continue.
 - Small commits, one logical change each.

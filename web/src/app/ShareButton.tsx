@@ -25,7 +25,7 @@ export function ShareButton() {
     }
   }
   return (
-    <button type="button" className="share-button" onClick={() => void share()} title="Copy a link to this sentence, switches and view">
+    <button type="button" className="btn small share" onClick={() => void share()} title="Copy a link to this sentence, switches and page">
       <span aria-live="polite">{copied ? 'Link copied' : 'Copy link'}</span>
     </button>
   )

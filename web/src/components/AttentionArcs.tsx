@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import type { Trace } from '../engine'
 import { arcBetween, CHIP_H, layoutWords, maxArcHeight } from './arcs'
 import { tokenColor } from './colors'
-import { formatPct, rowOf, topK } from './display'
+import { formatPct, rowOf, topK, wordLabel } from './display'
 import { useIsNarrow } from './useIsNarrow'
 import './arcs.css'
 
@@ -30,7 +30,7 @@ export function AttentionArcs({ trace, scope, selected, onSelect, off = [] }: At
   const narrow = useIsNarrow()
   const [hovered, setHovered] = useState<number | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
-  const { tokens } = trace
+  const tokens = trace.tokens.map(wordLabel)
   const T = tokens.length
   const reader = hovered !== null && hovered < T ? hovered : selected
   const { words, width } = layoutWords(tokens, narrow ? 12 : T <= 6 ? 44 : 22)

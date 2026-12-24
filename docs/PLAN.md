@@ -1,5 +1,10 @@
 # LLM Zoom: plan
 
+> **The site was simplified in December 2026.** "The simple version" at the end describes it as it is now. Sections about
+> the engine, trace, training and links (§3, and "Experiment links" and "Attention arrows" below) still apply. The module
+> graph, the milestones and the sections on lessons, the overview diagram, data flow and the matrix views describe
+> the earlier, more technical version, which is in the git history before this change.
+
 An interactive web app that teaches complete beginners how a GPT-style model works. Learners zoom from the whole
 generate loop down to single multiply-adds. Every number on screen comes from one real forward pass of a tiny model
 trained for this purpose.
@@ -527,3 +532,30 @@ Decisions made here:
 - A switched-off head keeps its arrows, gray and dashed: its weights are still computed, only its output is zeroed.
 - The attention checkpoint asks about the last token but one, because the last one's arrows are on screen already.
 - The copy says "reads" rather than "related": attention weights aren't a measure of how close two meanings are.
+
+## The simple version
+
+Goal: someone with no background should understand every page. The earlier site showed everything the model does, down
+to single multiplications. That was accurate but hard to follow: up to 1,370 words on a page, and a different layout on each.
+
+| Page | The one idea | What you do |
+|---|---|---|
+| Challenge | The model guesses the next word, and one part matters most | Switch parts off |
+| Overview (`/`) | Words go in, two blocks of attention and neurons, a guess comes out | Walk through it, flip switches, open a part |
+| Words | Words become numbers; similar words get similar numbers | Look up words, follow the closest matches |
+| Attention (`/attention/:block`) | Words look back at earlier words | Click words, switch heads off |
+| Neurons (`/neurons/:block`) | Neurons react to patterns | Click a neuron to see what it reacts to |
+| Prediction | The guess builds up step by step | Step through it |
+| Write | Writing is guessing over and over | Write words, change the risk |
+
+Decisions made here:
+
+- **Removed:** the block, LayerNorm, output and single-operation views, all matrices and formulas, the MDX lessons, the
+  timeline bar and top-k. Overview's "What this map leaves out" says that LayerNorm and skip connections exist.
+- **Old links still work:** `movedTo()` sends them to the closest page.
+- **Plain names on screen:** "neurons" for the feed-forward network, "start" for `<bos>`, "word" for token.
+- **Closest words** (`nearestWords`) uses cosine similarity of the token embeddings. A 2D map of the words was tried and
+  dropped: two dimensions keep only 44% of the variation, and the groups overlapped.
+- **What a neuron reacts to** (`neuronResponses`) runs the learner's sentence once per known word, in place of the selected
+  one. A theme such as "Mostly actions" is named only when at least 5 of its top 6 words share a group.
+- **Prediction** hides later guesses until their step is reached, so the question can be answered before the reveal.

@@ -60,7 +60,7 @@ export function WordPicker({ trace, replacing, onPick, onClose }: WordPickerProp
           autoCapitalize="none"
           spellCheck={false}
         />
-        <button type="button" className="wp-close" onClick={onClose}>
+        <button type="button" className="btn small" onClick={onClose}>
           Done
         </button>
       </form>
