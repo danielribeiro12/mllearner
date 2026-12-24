@@ -225,3 +225,22 @@
     transition: none;
   }
 }
+
+.ch-arcs {
+  margin-top: 28px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.ch-arcs h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+.ch-arcs p {
+  margin: 0 0 14px;
+  max-width: 72ch;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
