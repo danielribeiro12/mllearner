@@ -1,0 +1,68 @@
+.arcs {
+  margin: 0;
+}
+.arcs-scroll {
+  overflow-x: auto;
+}
+.arcs svg {
+  display: block;
+  height: auto;
+}
+.arc path,
+.arcs-mini path {
+  fill: none;
+  transition: stroke-width 0.35s ease-out;
+}
+.arc,
+.arcs-mini path {
+  transition: opacity 0.35s ease-out, stroke-width 0.35s ease-out;
+}
+.arc {
+  pointer-events: none;
+}
+.arcs-head.off .arc.strong path {
+  stroke-dasharray: 4 4;
+}
+.arcs-name {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink-2);
+}
+.arcs-pct {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink);
+  /* A white outline keeps the number readable on top of an arrow. */
+  stroke: var(--surface);
+  stroke-width: 4px;
+  paint-order: stroke;
+  pointer-events: none;
+}
+.arcs-head.off .arcs-pct {
+  fill: var(--ink-3);
+}
+.arcs-word {
+  font: 14px var(--font-mono);
+}
+.arcs-chip {
+  cursor: pointer;
+}
+.arcs figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.arcs figcaption b {
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .arc,
+  .arc path,
+  .arcs-mini path {
+    transition: none;
+  }
+}
