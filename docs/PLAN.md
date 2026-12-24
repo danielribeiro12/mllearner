@@ -334,10 +334,10 @@ Routes (`web/src/modules/routes.ts`; block numbers are 1-based in URLs, 0-based 
 
 | URL | Module | Scope | Shows |
 |---|---|---|---|
-| `/` | `model` | `` | Architecture diagram: tokens → embeddings → blocks (LayerNorm → attention → ⊕, LayerNorm → FFN → ⊕ on the residual lane) → final norm → output → top-4 prediction. Each box has a thumbnail of its real output; click zooms (no hover panel: hovering only highlights the box). ▶ lights up the forward pass left to right |
+| `/` | `model` | `` | Architecture diagram: tokens → embeddings → blocks (LayerNorm → attention → ⊕, LayerNorm → FFN → ⊕ on the residual lane) → final norm → output → top-4 prediction. Each box has a thumbnail of its real output (attention boxes show the focused token's attention instead); click zooms (no hover panel: hovering only highlights the box). ▶ lights up the forward pass left to right |
 | `/embed` | `embed` | `embed` | Vocabulary table with the used rows outlined → token vectors; position table → position vectors; sum |
 | `/block/:b` | `block` | `block.{b-1}` | Both sublayers as matrix flows with a measured skip-connection arc; LayerNorm, attention and FFN boxes zoom further |
-| `/block/:b/attention` | `attention` | `block.{b-1}.attn` | X × W_Q/K/V = Q/K/V; per head: Q·Kᵀ = scores → scaled → masked → weights, token-to-token attention lines, weights × V; concat × W_O |
+| `/block/:b/attention` | `attention` | `block.{b-1}.attn` | X × W_Q/K/V = Q/K/V; per head: Q·Kᵀ = scores → scaled → masked → weights, weights × V; the arrow diagram on top (see "Attention arrows"); concat × W_O |
 | `/block/:b/mlp` | `mlp` | `block.{b-1}.mlp` | 16 → 64 → 64 → 16 node-and-edge network for one token (edges = weights), GELU scatter of real points, all-token matrices |
 | `/block/:b/norm/{attn,mlp}`, `/final-norm` | `layernorm` | `…norm` | Input and output matrices, γ and β, one token's row before and after |
 | `/output` | `output` | `` | Final vectors × W_out = logits → softmax → probabilities; top-10 next words for any position |
@@ -504,3 +504,26 @@ What a first-time visitor needs, built before M4 and M5:
 - **Phones** (up to 760 px). The overview is drawn top to bottom (`VerticalDiagram`, sharing `diagramParts.tsx` with the wide
   one and using the same flow steps), the header scrolls away, and wide grids scroll inside their section.
 - **Link preview.** `web/public/preview.png` with Open Graph tags; `SITE_URL` makes the image address absolute.
+
+## Attention arrows
+
+`components/AttentionArcs.tsx` draws attention between tokens: an arrow from the reading token (query) to each token it reads
+(key), with thickness and the printed percentage from `head.*.weights`. It replaces the attention view's line list and
+redraws with every new trace, so it follows the sentence, the switches and generation.
+
+| Where | What it shows |
+|---|---|
+| Attention view | Leads the view, above the matrices. Click a token to focus it, hover to preview. The lesson moved below (`lessonAfter`) |
+| Overview | `MiniArcs`: the focused token's links, as the thumbnail in each attention box |
+| Challenge | After solving: block 1's attention with nothing switched off. A test checks the caption's claim |
+| Generate | What the last token reads in block 1, updated after every picked word |
+
+Decisions made here:
+
+- One arc row per head (head 1 above the words, head 2 below), never an average: an average isn't in the trace. A model
+  with more than two heads needs another layout.
+- Arrows point from reader to read, as "looks at" does. Information moves the other way.
+- Arrows take the color of the token they point at, so arrows from one reader can be told apart.
+- A switched-off head keeps its arrows, gray and dashed: its weights are still computed, only its output is zeroed.
+- The attention checkpoint asks about the last token but one, because the last one's arrows are on screen already.
+- The copy says "reads" rather than "related": attention weights aren't a measure of how close two meanings are.
