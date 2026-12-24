@@ -428,21 +428,7 @@ select.btn.small {
   color: var(--ink-2);
 }
 
-/* Challenge */
-.sentence-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 20px !important;
-}
-.next-word {
-  padding: 3px 9px;
-  font: 600 15px/1.6 var(--font-mono);
-  border: 1.5px dashed var(--ink-3);
-  border-radius: 6px;
-}
-.next-word.changed,
+/* The four parts, as switches (the journey's last puzzle) */
 .part-result.changed {
   color: var(--accent);
 }
@@ -838,7 +824,9 @@ button.word-row:hover {
 }
 .pager {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 16px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }

@@ -13,7 +13,7 @@ export interface Stop {
  * Reads how one word's guess builds up out of the trace. Every number
  * comes from a traced event; this only picks rows.
  */
-export function journey(trace: Trace, t: number): Stop[] {
+export function guessStops(trace: Trace, t: number): Stop[] {
   const v = trace.vocab.length
   const nLayer = [...trace.events.keys()].filter((id) => /^block\.\d+\.mlp\.residual$/.test(id)).length
   return streamPoints(nLayer).map(({ point }) => {

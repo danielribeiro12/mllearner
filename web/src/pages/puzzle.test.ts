@@ -3,11 +3,12 @@ import { WORD_GROUPS } from '../app/wordGroups'
 import { encode, forward } from '../engine'
 import { fixtureWeights } from '../fixtures/fixtureTrace'
 import { chanceOf, topGuesses } from '../components/guesses'
-import { CHALLENGE_TEXT, PARTS } from './puzzle'
+import { STORY } from '../journey/run'
+import { PARTS } from './puzzle'
 
-// The challenge page's wording relies on these facts about the trained model. If retraining breaks one,
-// pick another sentence or reword the page.
-const run = (knockouts: string[] = []) => forward(fixtureWeights, encode(CHALLENGE_TEXT, fixtureWeights.vocab), { knockouts })
+// The last puzzle's wording relies on these facts about the trained model. If retraining breaks one,
+// pick another sentence or reword the step.
+const run = (knockouts: string[] = []) => forward(fixtureWeights, encode(STORY, fixtureWeights.vocab), { knockouts })
 
 it('starts with the model favouring cheese', () => {
   const [first, second] = topGuesses(run())

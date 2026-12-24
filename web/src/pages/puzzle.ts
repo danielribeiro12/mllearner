@@ -1,6 +1,4 @@
-/** The opening puzzle: one sentence, four parts to switch off, and exactly one that changes the model's mind. */
-export const CHALLENGE_TEXT = 'the mouse ate the'
-
+/** The model's four main parts, for the map, the switches and the journey's last puzzle. */
 export interface ModelPart {
   unit: string
   /** 0-based. */
