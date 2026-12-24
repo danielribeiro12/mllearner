@@ -258,3 +258,8 @@
     animation: none;
   }
 }
+
+.gen-arcs-title {
+  margin: 26px 0 2px;
+  font-size: 15px;
+}

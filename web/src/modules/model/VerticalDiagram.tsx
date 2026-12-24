@@ -1,8 +1,10 @@
+import { MiniArcs } from '../../components/AttentionArcs'
 import { tokenColor } from '../../components/colors'
 import { KnockSwitch } from '../../components/KnockSwitch'
 import { unitLabel } from '../../components/knockouts'
 import type { Trace } from '../../engine'
 import { useViewStore } from '../../store/viewStore'
+import { useSelectedToken } from '../shared/useSelectedToken'
 import { ArrowMarker, Box, PartG, Plus, Prediction, Thumb, Wire } from './diagramParts'
 import { PLUS_R, TokenCount } from './diagramShared'
 import { layerCount, modelParts } from './parts'
@@ -51,6 +53,7 @@ export function VerticalDiagram({ trace }: { trace: Trace }) {
   const nLayer = layerCount(trace.events.keys())
   const parts = modelParts(nLayer)
   const { knockouts, toggleKnockout } = useViewStore()
+  const selected = useSelectedToken(trace)
   const isOff = (unit: string) => knockouts.includes(unit)
 
   const chips = layoutChips(trace.tokens)
@@ -138,7 +141,11 @@ export function VerticalDiagram({ trace }: { trace: Trace }) {
                   <Wire d={`M${LN_X + LN_W / 2} ${y + LN_H / 2}V${fY - 2}`} flow={f.flow} order={1} off={off} />
                   <PartG part={f} order={2}>
                     <Box x={LN_X} y={fY} w={F_W} h={F_H} part={f}>
-                      <Thumb trace={trace} id={fId} x={LN_X + 25} y={fY + 46} maxH={34} maxW={F_W - 40} />
+                      {f.kind === 'attn' ? (
+                        <MiniArcs trace={trace} scope={unit} selected={selected} x={LN_X + 22} y={fY + 40} w={F_W - 44} h={46} />
+                      ) : (
+                        <Thumb trace={trace} id={fId} x={LN_X + 25} y={fY + 46} maxH={34} maxW={F_W - 40} />
+                      )}
                     </Box>
                   </PartG>
                   <Wire d={`M${LN_X + LN_W / 2} ${fY + F_H}V${plusY}H${LANE + PLUS_R + 2}`} flow={f.flow} order={2} off={off} />

@@ -1,3 +1,4 @@
+import { AttentionArcs } from '../../components/AttentionArcs'
 import { formatPct } from '../../components/display'
 import { TokenChip } from '../../components/TokenChip'
 import { usePrefersReducedMotion } from '../../components/usePrefersReducedMotion'
@@ -17,7 +18,7 @@ const TOP_K = [0, 1, 2, 3, 5, 10]
 /** Level 0: the model writes one word at a time, and each word is fed back in. */
 export function GenerateView({ trace }: VizProps) {
   const text = useSentenceText()
-  const { setText, sampling, setSampling } = useViewStore()
+  const { setText, sampling, setSampling, knockouts } = useViewStore()
   const maxTokens = useModelStore((s) => s.weights?.config.block_size ?? 16)
   const reduced = usePrefersReducedMotion()
   const g = useGeneration({ trace, settings: sampling, text, setText, maxTokens, reduced })
@@ -25,6 +26,7 @@ export function GenerateView({ trace }: VizProps) {
   const raw = sampleNext(trace, { temperature: 1, topK: 0 }, 0)
   const adjusted = g.pending ?? sampleNext(trace, sampling, 0)
   const chosen = g.pending ? g.pending.chosen : null
+  const last = trace.tokens.length - 1
   const greedy = sampling.temperature <= 0
 
   return (
@@ -58,6 +60,11 @@ export function GenerateView({ trace }: VizProps) {
           </button>
           {g.full && <span className="gen-note">The context is full ({maxTokens} tokens).</span>}
         </div>
+        <h3 className="gen-arcs-title">What “{trace.tokens[last]}” looks back at to make this guess</h3>
+        <p className="section-intro">
+          Attention in block 1, after every word. Each arrow points at a word being read; thicker means it is read more.
+        </p>
+        <AttentionArcs trace={trace} scope="block.0.attn" selected={last} off={knockouts} />
       </Section>
 
       <Section

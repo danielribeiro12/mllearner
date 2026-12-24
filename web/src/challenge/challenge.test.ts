@@ -25,3 +25,12 @@ it('makes the model guess animals and people instead of food once that part is o
   for (const g of topGuesses(off)) expect(living).toContain(g.word)
   expect(chanceOf(off, 'cheese')).toBeLessThan(0.05)
 })
+
+it('has the last word reading mostly from “mouse” and “ate” in block 1', () => {
+  const t = run()
+  const n = t.tokens.length
+  for (const h of [0, 1]) {
+    const row = t.get(`block.0.attn.head.${h}.weights`).data.slice((n - 1) * n)
+    expect(row[t.tokens.indexOf('mouse')] + row[t.tokens.indexOf('ate')]).toBeGreaterThan(0.9)
+  }
+})

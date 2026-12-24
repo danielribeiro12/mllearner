@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AttentionArcs } from '../../components/AttentionArcs'
 import { maxAbsFinite } from '../../components/colors'
 import { transposed } from '../../components/display'
 import { KnockToggle } from '../../components/KnockToggle'
@@ -9,7 +10,6 @@ import { OpLink } from '../shared/OpLink'
 import { useSelectedToken } from '../shared/useSelectedToken'
 import type { VizProps } from '../types'
 import { useViewStore } from '../../store/viewStore'
-import { AttentionLines } from './AttentionLines'
 import './attention.css'
 
 const QKV = [
@@ -36,6 +36,14 @@ export function AttentionView({ trace, scope }: VizProps) {
 
   return (
     <>
+      <Section
+        step="who"
+        title="Who looks at whom"
+        intro="Each arrow points from a word to an earlier word it reads from (or to itself). The thicker the arrow, the more it reads. Pick a word to see its arrows, or change the sentence and watch them move."
+      >
+        <AttentionArcs trace={trace} scope={scope} selected={selected} onSelect={setSelected} off={knockouts} />
+      </Section>
+
       <Section
         n={1}
         step="qkv"
@@ -94,16 +102,8 @@ export function AttentionView({ trace, scope }: VizProps) {
           <OpLink event={`${h}.weights`} note="softmax per row: each row sums to 1">→</OpLink>
           <TensorGrid label="Attention weights" traceId={ev(`${h}.weights`).id} data={ev(`${h}.weights`).data} shape={[T, T]} rowTokens={tokens} colTokens={tokens} cellSize={24} />
         </Eq>
+        <p className="muted">Each row of the attention weights is one word’s arrows for this head in the diagram at the top.</p>
         <Tex block>{`\\text{weights} = \\operatorname{softmax}\\!\\left(\\frac{Q_h K_h^\\top}{\\sqrt{${dHead}}} + \\text{mask}\\right)`}</Tex>
-
-        <h3>Who reads from whom</h3>
-        <div className="view-columns">
-          <AttentionLines tokens={tokens} weights={ev(`${h}.weights`).data} selected={selected} onSelect={setSelected} />
-          <p className="muted lines-help">
-            Each line is one weight from the matrix above. Click a query token on the right to see where “{tokens[selected]}” looks:
-            thicker lines mean more attention. Tokens can only look left (earlier) because of the mask.
-          </p>
-        </div>
 
         <h3>Mix the values</h3>
         <Eq>

@@ -1,8 +1,10 @@
+import { MiniArcs } from '../../components/AttentionArcs'
 import { tokenColor } from '../../components/colors'
 import { KnockSwitch } from '../../components/KnockSwitch'
 import { unitLabel } from '../../components/knockouts'
 import type { Trace } from '../../engine'
 import { useViewStore } from '../../store/viewStore'
+import { useSelectedToken } from '../shared/useSelectedToken'
 import { ArrowMarker, Box, PartG, Plus, Prediction, Thumb, Wire } from './diagramParts'
 import { PLUS_R, TokenCount } from './diagramShared'
 import { layerCount, modelParts } from './parts'
@@ -38,6 +40,7 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
   const parts = modelParts(nLayer)
   const T = trace.tokens.length
   const { knockouts, toggleKnockout } = useViewStore()
+  const selected = useSelectedToken(trace)
   const isOff = (unit: string) => knockouts.includes(unit)
 
   // Input tokens: a column of chips, centered on the lane.
@@ -145,7 +148,11 @@ export function ArchitectureDiagram({ trace }: DiagramProps) {
                 <Wire d={`M${lnX + LN_W / 2} ${lnFar}V${fNear - dir * 2}`} flow={f.flow} order={1} off={off} />
                 <PartG part={f} order={2}>
                   <Box x={lnX} y={fY} w={F_W} h={F_H} part={f}>
-                    <Thumb trace={trace} id={fId} x={lnX + 25} y={fY + 52} maxH={56} maxW={F_W - 40} />
+                    {f.kind === 'attn' ? (
+                      <MiniArcs trace={trace} scope={unit} selected={selected} x={lnX + 22} y={fY + 46} w={F_W - 44} h={66} />
+                    ) : (
+                      <Thumb trace={trace} id={fId} x={lnX + 25} y={fY + 52} maxH={56} maxW={F_W - 40} />
+                    )}
                   </Box>
                 </PartG>
                 <Wire d={`M${lnX + F_W} ${fY + F_H / 2}H${plusX}V${LANE - dir * (PLUS_R + 2)}`} flow={f.flow} order={2} off={off} />

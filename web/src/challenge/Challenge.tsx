@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { AttentionArcs } from '../components/AttentionArcs'
 import { formatPct } from '../components/display'
 import { TokenChip } from '../components/TokenChip'
 import { encode, forward, type ModelWeights } from '../engine'
@@ -13,6 +14,7 @@ import './challenge.css'
 export function Challenge({ weights }: { weights: ModelWeights }) {
   const [off, setOff] = useState<string | null>(null)
   const [tried, setTried] = useState<string[]>([])
+  const [reader, setReader] = useState(CHALLENGE_TEXT.split(' ').length)
   const finishIntro = useProgress((s) => s.finishIntro)
   const { setText, setKnockouts } = useViewStore()
   const zoomTo = useZoomTo()
@@ -120,6 +122,17 @@ export function Challenge({ weights }: { weights: ModelWeights }) {
           {solved ? 'Explore the whole model' : 'Skip to the whole model'}
         </button>
       </div>
+
+      {solved && (
+        <section className="ch-arcs">
+          <h2>What block 1 attention was doing</h2>
+          <p>
+            Each arrow points from a word to one it reads, and thicker means it reads more. The last “the” reads mostly from “mouse”
+            and “ate”, which is how it knows to expect food. Click another word to see what it reads.
+          </p>
+          <AttentionArcs trace={normal} scope="block.0.attn" selected={reader} onSelect={setReader} />
+        </section>
+      )}
     </div>
   )
 }
