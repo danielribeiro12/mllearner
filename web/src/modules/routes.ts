@@ -47,6 +47,8 @@ export const ROUTES: ZoomRoute[] = [
 
 /** URL builders; block indices are 0-based like trace scopes. */
 export const paths = {
+  /** The opening puzzle: a page of its own, not a zoom level (see app/Shell.tsx). */
+  challenge: '/challenge',
   model: '/',
   embed: '/embed',
   block: (b: number) => `/block/${b + 1}`,

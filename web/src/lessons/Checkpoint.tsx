@@ -26,7 +26,7 @@ export function Checkpoint({ id }: { id: string }) {
   const picked = guess?.sentence === sentence ? guess.option : null
 
   if (options.length < 2) {
-    return <div className="checkpoint muted">Type a longer sentence to try this checkpoint.</div>
+    return <div className="checkpoint muted">Add a word to the sentence to try this checkpoint.</div>
   }
   const answer = c.answer(ctx)
   const choose = (option: string) => {

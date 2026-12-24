@@ -51,7 +51,7 @@ export const FACTS: Record<string, (t: Trace, scope: string) => string> = {
     const blk = blockOf(scope)
     const HEAD = `${blk}.attn.head`
     const i = last(t)
-    if (i === 0) return `Your sentence has one token, so it can only attend to itself. Type a longer sentence to see a choice being made.`
+    if (i === 0) return `Your sentence has one token, so it can only attend to itself. Add words to see a choice being made.`
     const w = row(t, `${HEAD}.0.weights`, i)
     const s = row(t, `${HEAD}.0.scaled`, i)
     const [a, b] = topK(w, 2)
