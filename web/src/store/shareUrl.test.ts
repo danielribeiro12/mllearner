@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { knockoutUnits } from '../engine'
-import { paramToUnit, readExperiment, unitToParam, writeExperiment } from './shareUrl'
+import { paramToUnit, readExperiment, unitToParam, withDetail, writeExperiment } from './shareUrl'
 
 const UNITS = knockoutUnits(2, 2)
 
@@ -26,6 +26,13 @@ describe('experiment links', () => {
       '?text=the+mouse+ate+the&off=block1.attn,block1.mlp',
     )
     expect(writeExperiment('?text=x&off=block1.attn', { text: null, knockouts: [] })).toBe('')
+  })
+
+  it('opens and closes a zoomed-in view without touching the experiment', () => {
+    const search = '?text=a+cat&off=block1.attn,block1.mlp'
+    expect(withDetail(search, 'scores')).toBe(`${search}&zoom=scores`)
+    expect(withDetail(`${search}&zoom=scores`, null)).toBe(search)
+    expect(withDetail('', null)).toBe('')
   })
 
   it('keeps other parameters', () => {

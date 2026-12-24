@@ -2,6 +2,7 @@ import { AttentionArcs } from '../components/AttentionArcs'
 import { GuessBars } from '../components/GuessBars'
 import { wordLabel } from '../components/display'
 import { topOf } from '../components/guesses'
+import { RiskDetail } from '../details/prediction'
 import { usePrefersReducedMotion } from '../components/usePrefersReducedMotion'
 import { sampleNext } from '../engine'
 import { useViewStore } from '../store/viewStore'
@@ -33,6 +34,15 @@ export function WritePage() {
         { label: 'Always pick the top guess', run: () => setSampling({ temperature: 0 }) },
         { label: 'Take more risks', run: () => setSampling({ temperature: 2 }) },
         { label: 'Start over from “the cat”', run: () => setText('the cat') },
+      ]}
+      details={[
+        {
+          id: 'risk',
+          label: 'What the slider does',
+          title: 'What the risk slider does',
+          lead: 'The slider divides every score by a number, called the temperature, before the scores become percentages.',
+          body: <RiskDetail />,
+        },
       ]}
       question="greedy"
       terms={[

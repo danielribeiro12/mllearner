@@ -67,3 +67,14 @@
     transition: none;
   }
 }
+.arcs-pair {
+  cursor: pointer;
+}
+.arcs-pair rect {
+  fill: transparent;
+}
+.arcs-pair:hover rect,
+.arcs-pair:focus-visible rect {
+  fill: var(--surface);
+  stroke: var(--ink);
+}

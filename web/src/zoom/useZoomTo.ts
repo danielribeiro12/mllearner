@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useNavigate } from 'react-router'
-import { writeExperiment } from '../store/shareUrl'
+import { withDetail, writeExperiment } from '../store/shareUrl'
 import { useViewStore } from '../store/viewStore'
 
 /**
@@ -20,7 +20,7 @@ export function useZoomTo() {
         setZoom(null)
       }
       const { text, knockouts } = useViewStore.getState()
-      navigate({ pathname: to, search: writeExperiment(window.location.search, { text, knockouts }) })
+      navigate({ pathname: to, search: writeExperiment(withDetail(window.location.search, null), { text, knockouts }) })
     },
     [navigate, setZoom],
   )

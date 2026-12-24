@@ -12,6 +12,18 @@ export interface Experiment {
 /** Longer than any 16-token sentence; keeps a hand-made link from freezing the tokenizer. */
 const MAX_TEXT = 300
 
+/** The query parameter naming the open zoomed-in view, if any. */
+export const DETAIL_PARAM = 'zoom'
+
+/** `search` with the zoomed-in view opened (an id) or closed (null). */
+export function withDetail(search: string, id: string | null): string {
+  const params = new URLSearchParams(search)
+  if (id === null) params.delete(DETAIL_PARAM)
+  else params.set(DETAIL_PARAM, id)
+  const s = params.toString().replaceAll('%2C', ',')
+  return s ? `?${s}` : ''
+}
+
 export function unitToParam(unit: string): string {
   return unit
     .replace(/^block\.(\d+)/, (_, b) => `block${Number(b) + 1}`)

@@ -559,3 +559,28 @@ Decisions made here:
 - **What a neuron reacts to** (`neuronResponses`) runs the learner's sentence once per known word, in place of the selected
   one. A theme such as "Mostly actions" is named only when at least 5 of its top 6 words share a group.
 - **Prediction** hides later guesses until their step is reached, so the question can be answered before the reveal.
+
+## Zooming in
+
+The mechanics are one click deeper: positional embedding, matrix multiplications, the MLP diagram and the rest. Nothing of
+them shows on a page until someone asks for it.
+
+| Page | Zoomed-in views (`?zoom=`) |
+|---|---|
+| Overview | `adding` (skip connections), `steady` (LayerNorm) |
+| Words | `order` (positional embedding), `table` (the embedding table) |
+| Attention | `makers` (Q, K and V), `scores` (Q × K to percentages), `blend` (weights × V) |
+| Neurons | `network` (MLP diagram), `neuron` (weighted sum and GELU), `neuron-matrix` |
+| Prediction | `word-scores` (output layer), `softmax` |
+| Write | `risk` (temperature) |
+
+Decisions made here:
+
+- **One way in.** A page lists its views in `Page`'s `details`, shown as a "Zoom in" row of buttons with a magnifying glass.
+  Clicking a percentage on an arrow, or "Look inside neuron N", opens the matching view on that exact number.
+- **One window.** `DetailDialog` is a native `<dialog>`, full screen on phones. The open view is in the URL, so the back
+  button zooms out and "Copy link" shares it. Changing page closes it.
+- **One matrix component.** `MatMul` shows any traced matmul: click a result to outline its row and column and list the
+  products (`Products`, from the engine's `dotProduct`). Grids use `NumberGrid`.
+- The word picked in a view is the page's own selected word, so zooming out keeps the place.
+

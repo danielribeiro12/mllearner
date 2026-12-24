@@ -8,6 +8,8 @@ its next-word guess change. No background needed.
 - **Seven short pages, one idea each:** the challenge, the whole model, words, attention, neurons, prediction and writing.
 - **Every number is real.** The model was trained in PyTorch and runs live in the page. Tests check each step of its
   arithmetic against PyTorch.
+- **As deep as you like.** Every page has "Zoom in" buttons that open the real calculations: word order, matrix
+  multiplications, the network of neurons and more.
 - **Small on purpose.** It knows 54 words, so you can see what every part does.
 
 ## For teachers
