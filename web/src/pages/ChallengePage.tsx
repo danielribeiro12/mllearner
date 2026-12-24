@@ -42,8 +42,9 @@ export function ChallengePage() {
       title={`This tiny AI expects “${answer}”. Can you change its mind?`}
       lead={
         <>
-          It’s a real language model, running in your browser. Like ChatGPT, all it does is guess the next word. Switch off its four
-          parts one at a time: three make no difference to its answer. <b>Which one can’t it do without?</b>
+          It’s a real language model, running in your browser. Like ChatGPT, all it does is guess the next word. It has four parts, in
+          two rounds called blocks. Switch off one part at a time and it still says “{answer}”, except once.{' '}
+          <b>Which one can’t it do without?</b>
         </>
       }
       sentence={false}
@@ -95,7 +96,7 @@ export function ChallengePage() {
       {solved && (
         <Panel
           title="What you switched off"
-          hint="Each arrow points from a word to one it looks at. Thicker means it looks harder. The last “the” looks mostly at “mouse” and “ate”, which is how the model knows to expect food."
+          hint="Each arrow points from a word to one it looks at. Thicker means it looks harder. The model looks in two ways at once, called heads: one is drawn above the words, one below. The last “the” looks mostly at “mouse” and “ate”, which is how the model knows to expect food."
         >
           <AttentionArcs trace={normal} scope="block.0.attn" selected={reader} onSelect={setReader} />
         </Panel>

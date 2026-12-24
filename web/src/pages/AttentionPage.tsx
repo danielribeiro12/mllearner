@@ -29,7 +29,7 @@ export function AttentionPage({ block }: { block: number }) {
     >
       <Panel
         title="Who looks at whom"
-        hint="Each arrow points from a word to one it looks at. Thicker means it looks harder. Click a word to see its arrows."
+        hint="Each arrow points from a word to one it looks at. Thicker means it looks harder. The model looks in two ways at once, called heads: one is drawn above the words, one below. Click a word to see its arrows."
         aside={<BlockPicker page="attention" block={block} count={weights.config.n_layer} />}
       >
         <AttentionArcs trace={trace} scope={scope} selected={selected} onSelect={setSelectedToken} off={knockouts} />

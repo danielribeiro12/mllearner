@@ -57,7 +57,7 @@ export function WordsPage() {
             </li>
           ))}
         </ul>
-        <p className="panel-note">The score is 1 for an identical pattern and 0 for nothing in common. A model this small gets some matches wrong.</p>
+        <p className="panel-note">A score of 1 means the same pattern, 0 means nothing in common, and below 0 means opposite patterns. A model this small gets some matches wrong.</p>
       </Panel>
     </Page>
   )

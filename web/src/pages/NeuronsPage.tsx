@@ -40,7 +40,7 @@ export function NeuronsPage({ block }: { block: number }) {
     <Page
       id="neurons"
       title="Neurons: small pattern detectors"
-      lead={`After looking back, each word is passed through ${values.length} neurons. Each neuron fires when it spots a pattern it learned. Some react to actions, others to places or to describing words.`}
+      lead={`After looking back, each word is passed through ${values.length} neurons. A neuron is a tiny calculation that “fires”, meaning it gives a big number, when it spots a pattern it learned. Some react to actions, others to places or to describing words.`}
       tryThis={[
         { label: 'Look at “ate”', run: () => look('the mouse ate the', 3) },
         { label: 'Look at “mouse”', run: () => look('the mouse ate the', 2) },

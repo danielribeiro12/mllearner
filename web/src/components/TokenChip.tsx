@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { BOS } from '../engine'
 import { tokenColor } from './colors'
 import { wordLabel } from './display'
 
@@ -23,7 +24,7 @@ export function TokenChip({ token, position, selected, onClick }: TokenChipProps
         className={selected ? 'token-chip clickable selected' : 'token-chip clickable'}
         style={style}
         aria-pressed={selected}
-        title={`Pick “${wordLabel(token)}”`}
+        title={token === BOS ? 'Marks where the text begins' : `Pick “${wordLabel(token)}”`}
         onClick={onClick}
       >
         {wordLabel(token)}

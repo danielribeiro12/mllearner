@@ -57,7 +57,7 @@ export function OverviewPage() {
   const last = PARTS.length + 1
 
   const captions = [
-    'Your words go in. The model turns each one into numbers.',
+    'Your words go in, after a “start” marker that shows where the text begins. The model turns each one into numbers.',
     ...PARTS.map((p) => (knockouts.includes(p.unit) ? `${partName(p)} is switched off, so this step adds nothing.` : `${partName(p)}. ${p.does}`)),
     `Out comes a guess for the next word: “${wordLabel(top.word)}”, ${formatPct(top.p)} sure.`,
   ]

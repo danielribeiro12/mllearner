@@ -84,11 +84,11 @@ export const CHECKPOINTS: Checkpoint[] = [
     options: () => PROBE_OPTIONS.map((w) => ({ id: w, label: w })),
     answer: ({ weights }) => PROBE_OPTIONS.reduce((a, b) => (likeness(weights, b) > likeness(weights, a) ? b : a)),
     explain: ({ weights }) =>
-      `“stood” scores ${likeness(weights, 'stood').toFixed(2)}, because both words fit the same spot in a sentence: “the cat sat on”, “the cat stood on”. “cheese” scores only ${likeness(weights, 'cheese').toFixed(2)}.`,
+      `“stood” scores ${likeness(weights, 'stood').toFixed(2)}, because both words fit the same spot in a sentence: “the cat sat on”, “the cat stood on”. “cheese” scores ${likeness(weights, 'cheese').toFixed(2)}, so they have little in common.`,
   },
   {
     id: 'attention-focus',
-    question: ({ trace }) => `In block 1, which word does head 1 of ${quote(trace.tokens[reader(trace)])} (word ${reader(trace)}) look at most?`,
+    question: ({ trace }) => `In block 1, which word does ${quote(trace.tokens[reader(trace)])} (word ${reader(trace)}) look at most with head 1, the arrows on top?`,
     options: ({ trace }) => trace.tokens.map((tok, i) => ({ id: String(i), label: i === 0 ? wordLabel(tok) : `${wordLabel(tok)} (word ${i})` })),
     answer: ({ trace }) => String(topK(attentionRow(trace), 1)[0]),
     explain: ({ trace }) => {
