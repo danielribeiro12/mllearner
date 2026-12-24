@@ -1,24 +1,25 @@
 # LLM Zoom
 
-See inside a real language model. LLM Zoom runs a tiny GPT in your browser and lets you switch parts of it off and watch
-its next-word guess change. No background needed.
+See inside a real language model. LLM Zoom runs a tiny GPT in your browser and takes you through it on an animated journey, one
+small step at a time. No background needed.
 
-![The opening challenge: a sentence, the model's guesses for the next word, and four parts to switch off](web/public/preview.png)
+![The first step: finish the sentence "the mouse ate the"](web/public/preview.png)
 
-- **Seven short pages, one idea each:** the challenge, the whole model, words, attention, neurons, prediction and writing.
+- **A journey, then a playground.** 22 short steps lead from guessing a word to attention, the math behind it, neurons and writing.
+  Finish them and the whole model opens up, for trying your own sentences.
+- **Every step is something you do.** Tap words, draw arrows, multiply numbers, wake neurons, solve the last puzzle.
 - **Every number is real.** The model was trained in PyTorch and runs live in the page. Tests check each step of its
   arithmetic against PyTorch.
-- **As deep as you like.** Every page has "Zoom in" buttons that open the real calculations: word order, matrix
-  multiplications, the network of neurons and more.
 - **Small on purpose.** It knows 54 words, so you can see what every part does.
 
 ## For teachers
 
-**Copy link** saves the sentence, the switches and the page you are on, so students open exactly your experiment. For
-example, this path opens the overview with block 1's attention switched off:
+Links to the open pages work for everyone, including students who haven't finished the journey. **Copy link** saves the
+sentence, the switches and the page you are on. For example, this path opens the overview with block 1's attention
+switched off:
 
 ```
-/?text=the+mouse+ate+the&off=block1.attn
+/overview?text=the+mouse+ate+the&off=block1.attn
 ```
 
 There are no accounts, and nothing about the student is sent anywhere.

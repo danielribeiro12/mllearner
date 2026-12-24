@@ -1,6 +1,7 @@
 # LLM Zoom: plan
 
-> **The site was simplified in December 2026.** "The simple version" at the end describes it as it is now. Sections about
+> **The site was simplified in December 2026.** "The simple version", "Zooming in" and "The journey" at the end describe it as it
+> is now. Sections about
 > the engine, trace, training and links (§3, and "Experiment links" and "Attention arrows" below) still apply. The module
 > graph, the milestones and the sections on lessons, the overview diagram, data flow and the matrix views describe
 > the earlier, more technical version, which is in the git history before this change.
@@ -583,4 +584,35 @@ Decisions made here:
 - **One matrix component.** `MatMul` shows any traced matmul: click a result to outline its row and column and list the
   products (`Products`, from the engine's `dotProduct`). Grids use `NumberGrid`.
 - The word picked in a view is the page's own selected word, so zooming out keeps the place.
+
+## The journey
+
+Visitors start on a guided path (`/journey/<step>`, `web/src/journey/`) and see one step at a time. Finishing it unlocks the open
+pages. It replaces the challenge page, whose puzzle is now the second-to-last step.
+
+| Chapter | Steps |
+|---|---|
+| The guess | Finish the sentence |
+| Words | Words become numbers → similar words → word order |
+| Looking back | A word looks back → the attention graph → two heads |
+| The math of attention | Query, key and value → one score → all scores (matrix multiplication) → the mask → percentages → the mix → adding it |
+| Neurons | Which ones fire → what makes one fire → inside one |
+| The answer | The second block → a score for every word → writing |
+| The finish | The puzzle → everything unlocks |
+
+Decisions made here:
+
+- **Simple picture first, calculation after.** Attention is something the visitor does by hand, then a graph, then a sum.
+- **Every step asks for one action.** Until it's done the way on says "Skip"; then a sentence says what it showed and "Next" lights
+  up. Nobody gets stuck, and doing the step is the inviting choice.
+- **Locked means locked.** A later step's address leads back to the furthest open one, and the open pages' tabs stay hidden.
+  Shared links to an open page or experiment still work, so teachers can use them. "All steps" has a link that skips the
+  journey and opens everything.
+- **Fixed sentences.** The story is "the mouse ate the" throughout, plus "the cat ate the" for the two heads, so every claim
+  can be tested against the model (`journey.test.ts`).
+- **View transitions** (`morph.ts`) move the words between scenes: elements with the same `view-transition-name` glide, everything
+  else flies past or comes closer. The router runs without React transitions so a step changes in one go. Browsers without
+  view transitions show the next step at once.
+- **Addresses:** `/` is the journey until it's finished, then the overview, which moved to `/overview`. Older `/?text=…` links go to
+  the overview.
 
