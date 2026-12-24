@@ -10,6 +10,8 @@ export interface DotTerm {
   a: number
   b: number
   product: number
+  /** Everything added up so far, this product included. */
+  total: number
 }
 
 export interface DotProduct {
@@ -39,8 +41,30 @@ export function dotProduct(trace: Trace, id: TensorId, i: number, j: number): Do
     const product = a.data[ai] * b.data[bi]
     aIndices.push(ai)
     bIndices.push(bi)
-    terms.push({ k: p, a: a.data[ai], b: b.data[bi], product })
     sum += product
+    terms.push({ k: p, a: a.data[ai], b: b.data[bi], product, total: sum })
   }
   return { aIndices, bIndices, terms, sum }
+}
+
+export interface BlendPart {
+  /** The word read, by position. */
+  position: number
+  /** Its share of the reader's attention. */
+  share: number
+  /** Its value, and that value times the share. */
+  value: Float32Array
+  part: Float32Array
+}
+
+/** What one word picks up in one head: the values it reads, each scaled by its share. The parts add up to the head's output. */
+export function blend(trace: Trace, head: TensorId, reader: number): BlendPart[] {
+  const weights = trace.get(`${head}.weights`)
+  const values = trace.get(`${head}.v`)
+  const [T, d] = values.shape
+  return Array.from({ length: T }, (_, position) => {
+    const share = weights.data[reader * T + position]
+    const value = values.data.slice(position * d, (position + 1) * d)
+    return { position, share, value, part: value.map((v) => v * share) }
+  })
 }

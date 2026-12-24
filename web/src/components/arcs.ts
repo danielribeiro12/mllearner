@@ -34,9 +34,10 @@ export interface Arc {
  * An arc from the reader's chip to the word it reads, leaving and landing
  * vertically. `dir` is −1 for arcs above the words and 1 for arcs below;
  * `y` is the chip edge they start from. The line stops `head` short of the
- * word to leave room for the arrowhead.
+ * word to leave room for the arrowhead. `tallest` is the height of the longest
+ * reach.
  */
-export function arcBetween(from: ArcWord, to: ArcWord, y: number, dir: 1 | -1, span: number, head: number): Arc {
+export function arcBetween(from: ArcWord, to: ArcWord, y: number, dir: 1 | -1, span: number, head: number, tallest = maxArcHeight(span)): Arc {
   const tipY = y + dir * 2
   const base = tipY + dir * head
   if (from === to) {
@@ -49,7 +50,7 @@ export function arcBetween(from: ArcWord, to: ArcWord, y: number, dir: 1 | -1, s
       label: { x: x1 + 9, y: y + dir * 17 + 4, anchor: 'start' },
     }
   }
-  const h = 26 + (maxArcHeight(span) - 26) * Math.pow(Math.abs(from.x - to.x) / span, 0.8)
+  const h = 26 + (tallest - 26) * Math.pow(Math.abs(from.x - to.x) / span, 0.8)
   // A cubic with both control points this far out peaks at height h.
   const c = y + (dir * h * 4) / 3
   return {
