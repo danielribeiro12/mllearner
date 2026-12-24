@@ -1,45 +1,33 @@
-import { formatPct, rowOf, topK } from '../components/display'
+import { formatPct, wordLabel } from '../components/display'
+import { chanceOf, topGuesses } from '../components/guesses'
 import { unitLabel } from '../components/knockouts'
-import type { Trace } from '../engine'
+import { useExperiment } from '../pages/experiment'
+import { useViewStore } from '../store/viewStore'
 
-interface KnockoutStatusProps {
-  trace: Trace
-  baseline: Trace
-  knockouts: readonly string[]
-  onToggle(unit: string): void
-  onClear(): void
-}
-
-/** What is switched off, and how the next-word guess changed because of it. */
-export function KnockoutStatus({ trace, baseline, knockouts, onToggle, onClear }: KnockoutStatusProps) {
-  const v = trace.vocab.length
-  const last = trace.tokens.length - 1
-  const now = rowOf(trace.get('probs').data, v, last)
-  const normal = rowOf(baseline.get('probs').data, v, last)
-  const [nowTop] = topK(now, 1)
-  const [normalTop] = topK(normal, 1)
-  const changed = nowTop !== normalTop
+/** What is switched off, and how the next-word guess changed because of it. Nothing while every part is on. */
+export function KnockoutStatus() {
+  const { trace, baseline } = useExperiment()
+  const { knockouts, toggleKnockout, clearKnockouts } = useViewStore()
+  if (!knockouts.length) return null
+  const [now] = topGuesses(trace, 1)
+  const [normal] = topGuesses(baseline, 1)
+  const word = `“${wordLabel(normal.word)}”`
+  const chance = `${formatPct(normal.p)} to ${formatPct(chanceOf(trace, normal.word))}`
   return (
-    <div className="knockout-status" role="status">
-      <span className="ko-label">Switched off:</span>
+    <div className="off-status" role="status">
+      <b>Switched off:</b>
       {knockouts.map((u) => (
-        <button key={u} type="button" className="ko-chip" onClick={() => onToggle(u)} title="Switch back on">
-          {unitLabel(u)} <span aria-hidden>×</span>
+        <button key={u} type="button" className="btn small" onClick={() => toggleKnockout(u)} title="Switch back on">
+          {unitLabel(u)} ×
         </button>
       ))}
-      <span className={changed ? 'ko-effect changed' : 'ko-effect'}>
-        Next word: <b>{trace.vocab[nowTop]}</b> {formatPct(now[nowTop])}
-        {changed ? (
-          <>
-            {' '}
-            (normally <b>{trace.vocab[normalTop]}</b> {formatPct(normal[normalTop])}, now {formatPct(now[normalTop])})
-          </>
-        ) : (
-          <> (normally {formatPct(normal[normalTop])})</>
-        )}
+      <span>
+        {now.word === normal.word
+          ? `The guess is still ${word}, from ${chance}.`
+          : `The guess changes from ${word} to “${wordLabel(now.word)}”. ${word} goes from ${chance}.`}
       </span>
-      <button type="button" className="ko-clear" onClick={onClear}>
-        Restore all
+      <button type="button" className="btn small" onClick={clearKnockouts}>
+        Switch all on
       </button>
     </div>
   )

@@ -1,0 +1,13 @@
+.camera.flying {
+  pointer-events: none;
+}
+.camera-layer {
+  position: relative;
+}
+.camera-content {
+  will-change: auto;
+}
+/* A deeper view in flight: a card the size of the box it grows from. */
+.camera-child {
+  background: #f6f7fa;
+}
