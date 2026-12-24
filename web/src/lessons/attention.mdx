@@ -19,7 +19,7 @@ and the values are the books' contents. You compare your query with every label,
 that matched best. Keys and values are separate because what makes a token *findable* isn't the same as what it
 should *contribute*.
 
-### Step by step (the numbered sections below)
+### Step by step (the numbered sections above)
 
 **1. Make queries, keys and values.** Three learned matrices, $W_Q$, $W_K$ and $W_V$, each multiply the same
 (normalized) token vectors. That gives three different views of every token.
@@ -35,7 +35,9 @@ looked at.
 - **Causal mask.** A token may not look at tokens that come after it, because while the model is writing those
   words don't exist yet. Their scores are set to $-\infty$, which becomes 0% after softmax. That's why the grid is a
   triangle.
-- **Softmax.** Each row becomes percentages that add up to 100%: the **attention weights**.
+- **Softmax.** Each row becomes percentages that add up to 100%: the **attention weights**. These are the arrows in
+  the diagram at the top. They say how much a word reads from another, which isn't always how related their meanings
+  are.
 - **Weighted sum of values.** Each token's output is its attention weights times the value vectors: mostly the
   values of the tokens it matched best.
 

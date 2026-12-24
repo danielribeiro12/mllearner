@@ -33,22 +33,23 @@ const quote = (w: string) => `“${w}”`
 
 const HEAD = 'block.0.attn.head.0'
 
+/** The word the attention question is about: the last but one, or the only word there is. */
+const reader = (t: Trace) => Math.max(1, t.tokens.length - 2)
+const attentionRow = (t: Trace) => rowOf(t.get(`${HEAD}.weights`).data, t.tokens.length, reader(t))
+
 export const CHECKPOINTS: Checkpoint[] = [
   {
     id: 'attention-focus',
+    // Not the last word: its arrows are already on screen.
     question: ({ trace }) =>
-      `In block 1, head 1, which token does the last token, ${quote(lastWord(trace))}, pay the most attention to?`,
+      `Without clicking it: in block 1, head 1, which token does ${quote(trace.tokens[reader(trace)])} (position ${reader(trace)}) pay the most attention to?`,
     options: ({ trace }) => trace.tokens.map((tok, i) => ({ id: String(i), label: `${tok} (position ${i})` })),
-    answer: ({ trace }) => {
-      const T = trace.tokens.length
-      return String(topK(rowOf(trace.get(`${HEAD}.weights`).data, T, T - 1), 1)[0])
-    },
+    answer: ({ trace }) => String(topK(attentionRow(trace), 1)[0]),
     explain: ({ trace }) => {
-      const T = trace.tokens.length
-      const row = rowOf(trace.get(`${HEAD}.weights`).data, T, T - 1)
+      const row = attentionRow(trace)
       const [a, b] = topK(row, 2)
       const second = b === undefined ? '' : `, then ${quote(trace.tokens[b])} with ${formatPct(row[b])}`
-      return `${quote(trace.tokens[a])} at position ${a} gets ${formatPct(row[a])} of its attention${second}. Find the last row of head 1’s attention weights below.`
+      return `${quote(trace.tokens[a])} at position ${a} gets ${formatPct(row[a])} of its attention${second}. Click ${quote(trace.tokens[reader(trace)])} in block 1’s arrow diagram to see it.`
     },
   },
   {
