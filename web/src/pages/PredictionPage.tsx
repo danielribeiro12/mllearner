@@ -3,6 +3,7 @@ import { formatPct, topK, wordLabel } from '../components/display'
 import { GuessBars } from '../components/GuessBars'
 import { topOf } from '../components/guesses'
 import { Stepper } from '../components/Stepper'
+import { ScoreDetail, SoftmaxDetail } from '../details/prediction'
 import { useViewStore } from '../store/viewStore'
 import { useExperiment } from './experiment'
 import { journey } from './journey'
@@ -36,6 +37,22 @@ export function PredictionPage() {
         { label: 'Use “the cat chased the”', run: () => setText('the cat chased the') },
         { label: 'Use “the mouse ate the”', run: () => setText('the mouse ate the') },
         { label: 'Switch block 1 attention on or off', run: () => toggleKnockout('block.0.attn') },
+      ]}
+      details={[
+        {
+          id: 'word-scores',
+          label: 'How words get their scores',
+          title: 'A score for every word',
+          lead: 'At the end, the last numbers are compared with a learned column for every word the model knows. That is one more matrix multiplication.',
+          body: <ScoreDetail guess={answer} />,
+        },
+        {
+          id: 'softmax',
+          label: 'From scores to percentages',
+          title: 'From scores to percentages',
+          lead: 'Scores can be any size. A rule called softmax turns them into percentages.',
+          body: <SoftmaxDetail />,
+        },
       ]}
       question="lens-settle"
       terms={[

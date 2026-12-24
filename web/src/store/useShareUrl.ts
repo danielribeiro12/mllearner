@@ -21,7 +21,7 @@ export function openSharedExperiment(weights: ModelWeights) {
  * switches instead of undoing them.
  */
 export function useShareUrl(ready: boolean) {
-  const { pathname, search } = useLocation()
+  const { pathname, search, state } = useLocation()
   const navigate = useNavigate()
   const text = useViewStore((s) => s.text)
   const knockouts = useViewStore((s) => s.knockouts)
@@ -29,7 +29,7 @@ export function useShareUrl(ready: boolean) {
     if (!ready) return
     const want = writeExperiment(search, { text, knockouts })
     if (want === search) return
-    const timer = window.setTimeout(() => void navigate({ pathname, search: want }, { replace: true }), DELAY_MS)
+    const timer = window.setTimeout(() => void navigate({ pathname, search: want }, { replace: true, state: state as unknown }), DELAY_MS)
     return () => window.clearTimeout(timer)
-  }, [ready, pathname, search, text, knockouts, navigate])
+  }, [ready, pathname, search, state, text, knockouts, navigate])
 }

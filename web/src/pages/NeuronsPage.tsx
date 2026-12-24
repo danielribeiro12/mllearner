@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { rowOf, topK, wordLabel } from '../components/display'
 import { NeuronDots } from '../components/NeuronDots'
+import { NetworkDetail, NeuronMatrixDetail, OneNeuronDetail } from '../details/neurons'
+import { ZoomButton } from '../details/ZoomButton'
 import { neuronResponses } from '../engine'
 import { useViewStore } from '../store/viewStore'
 import { BlockPicker } from './BlockPicker'
@@ -14,7 +16,8 @@ export function NeuronsPage({ block }: { block: number }) {
   const { setText, setSelectedToken, knockouts } = useViewStore()
   const [picked, setPicked] = useState<number | null>(null)
 
-  const layer = trace.get(`block.${block}.mlp.gelu`)
+  const scope = `block.${block}.mlp`
+  const layer = trace.get(`${scope}.gelu`)
   const values = rowOf(layer.data, layer.shape[1], selected)
   // The first position only ever holds the start marker, so swapping it would be meaningless.
   const isStart = selected === 0
@@ -45,6 +48,29 @@ export function NeuronsPage({ block }: { block: number }) {
         { label: 'Look at “ate”', run: () => look('the mouse ate the', 3) },
         { label: 'Look at “mouse”', run: () => look('the mouse ate the', 2) },
         { label: 'Pick a neuron at random', run: () => setPicked(Math.floor(Math.random() * values.length)) },
+      ]}
+      details={[
+        {
+          id: 'network',
+          label: 'The network diagram',
+          title: 'How the neurons are connected',
+          lead: `The word’s ${weights.config.d_model} numbers go in on the left. Every number is connected to all ${values.length} neurons, and every neuron to all ${weights.config.d_model} numbers coming out. Click a neuron to see its connections.`,
+          body: <NetworkDetail scope={scope} neuron={neuron} onPick={setPicked} />,
+        },
+        {
+          id: 'neuron',
+          label: 'Inside one neuron',
+          title: `Inside neuron ${neuron + 1}`,
+          lead: 'A neuron does two small things: it adds up the numbers coming in, giving some more weight than others, and then it fires or stays quiet.',
+          body: <OneNeuronDetail scope={scope} neuron={neuron} onPick={setPicked} />,
+        },
+        {
+          id: 'neuron-matrix',
+          label: 'As a matrix multiplication',
+          title: 'All words and all neurons at once',
+          lead: 'Computers don’t go neuron by neuron. They do every word and every neuron in one matrix multiplication.',
+          body: <NeuronMatrixDetail scope={scope} neuron={neuron} />,
+        },
       ]}
       question="same-neuron"
       terms={[
@@ -83,6 +109,9 @@ export function NeuronsPage({ block }: { block: number }) {
                 </p>
               </>
             )}
+            <p className="look-inside">
+              <ZoomButton to="neuron">Look inside neuron {neuron + 1}</ZoomButton>
+            </p>
           </div>
         </div>
       </Panel>

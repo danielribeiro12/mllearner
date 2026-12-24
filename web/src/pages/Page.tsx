@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 import { SentenceBuilder } from '../app/SentenceBuilder'
 import { KnockoutStatus } from '../app/KnockoutStatus'
+import { DetailDialog, type Detail } from '../details/DetailDialog'
+import { useDetail } from '../details/useDetail'
+import { ZoomButton } from '../details/ZoomButton'
 import { Checkpoint } from '../questions/Checkpoint'
 import { useZoomTo } from '../zoom/useZoomTo'
 import { PAGES, type PageId } from './routes'
@@ -19,6 +22,8 @@ interface PageProps {
   sentence?: boolean
   /** One-click experiments. */
   tryThis?: readonly TryThis[]
+  /** The mechanics behind the page, hidden until someone zooms in. */
+  details?: readonly Detail[]
   /** Checkpoint id. */
   question?: string
   /** Proper names for what the page showed, for anyone who wants them. */
@@ -29,11 +34,13 @@ interface PageProps {
 
 /**
  * The one layout every page uses, always in this order: title and idea, your
- * sentence, something to play with, things to try, a quick question, the
- * proper names, and the way on.
+ * sentence, something to play with, things to try, ways to zoom in, a quick
+ * question, the proper names, and the way on.
  */
-export function Page({ id, title, lead, sentence = true, tryThis = [], question, terms = [], children }: PageProps) {
+export function Page({ id, title, lead, sentence = true, tryThis = [], details = [], question, terms = [], children }: PageProps) {
   const zoomTo = useZoomTo()
+  const { id: detailId, close } = useDetail()
+  const detail = details.find((d) => d.id === detailId)
   const at = PAGES.findIndex((p) => p.id === id)
   const [prev, next] = [PAGES[at - 1], PAGES[at + 1]]
   return (
@@ -62,6 +69,17 @@ export function Page({ id, title, lead, sentence = true, tryThis = [], question,
             <button key={t.label} type="button" className="btn" onClick={t.run}>
               {t.label}
             </button>
+          ))}
+        </section>
+      )}
+
+      {details.length > 0 && (
+        <section className="try-this" aria-label="Zoom in">
+          <h2>Zoom in</h2>
+          {details.map((d) => (
+            <ZoomButton key={d.id} to={d.id}>
+              {d.label}
+            </ZoomButton>
           ))}
         </section>
       )}
@@ -96,6 +114,8 @@ export function Page({ id, title, lead, sentence = true, tryThis = [], question,
           </button>
         )}
       </nav>
+
+      {detail && <DetailDialog key={detail.id} detail={detail} onClose={close} />}
     </article>
   )
 }

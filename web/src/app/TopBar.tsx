@@ -1,6 +1,7 @@
 import { useEffect, useRef, type MouseEvent } from 'react'
 import { useLocation } from 'react-router'
 import { PAGES, type PageId } from '../pages/routes'
+import { withDetail } from '../store/shareUrl'
 import { useZoomTo } from '../zoom/useZoomTo'
 import { ShareButton } from './ShareButton'
 
@@ -23,7 +24,7 @@ export function TopBar({ current }: { current: PageId | null }) {
         {PAGES.map((p) => (
           <a
             key={p.id}
-            href={p.path + search}
+            href={p.path + withDetail(search, null)}
             aria-current={p.id === current ? 'page' : undefined}
             onClick={(e: MouseEvent) => {
               e.preventDefault()

@@ -5,10 +5,11 @@ pages, one idea each. Design notes and decisions are in [docs/PLAN.md](docs/PLAN
 
 ## Principles (non-negotiable)
 
-1. **Easy to understand comes first.** One idea per page, plain words, no formulas or matrices. If something needs a
-   paragraph of explanation, simplify it or leave it out. Technical terms go in a page's "The proper names" list.
+1. **Easy to understand comes first.** One idea per page, plain words. Matrices, calculations and other mechanics never show on
+   a page itself: they go in a zoomed-in view (`details` in `Page`, components in `web/src/details/`), opened by a click.
+   Explain those in plain words too. Technical terms go in a page's "The proper names" list.
 2. **Every page has the same shape.** Use `Page` and `Panel` (`web/src/pages/Page.tsx`): title and idea, your sentence, one
-   interactive panel, "Try this", a quick question, the proper names, previous and next.
+   interactive panel, "Try this", "Zoom in", a quick question, the proper names, previous and next.
 3. **Every page has something to do**, and it reacts at once to the sentence and the switches.
 4. **Every number on screen is real.** It comes from the trace of a forward pass or the trained weights. New calculations go in
    the engine (`web/src/engine`) with a test, not in a component. Layout and rounding are fine in components.

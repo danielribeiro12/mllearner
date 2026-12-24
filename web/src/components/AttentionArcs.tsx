@@ -14,6 +14,8 @@ interface AttentionArcsProps {
   selected: number
   /** Makes the words clickable; hovering one previews its arrows. */
   onSelect?(position: number): void
+  /** Makes the selected word's percentages clickable: (head, word read). */
+  onPair?(head: number, read: number): void
   /** Knockout units that are switched off; their arrows turn gray and dashed. */
   off?: readonly string[]
 }
@@ -26,7 +28,7 @@ const LABEL_FROM = 0.05
  * for more attention. Head 1 arcs above the words and head 2 below. Every
  * width is a traced attention weight, so it follows the sentence and switches.
  */
-export function AttentionArcs({ trace, scope, selected, onSelect, off = [] }: AttentionArcsProps) {
+export function AttentionArcs({ trace, scope, selected, onSelect, onPair, off = [] }: AttentionArcsProps) {
   const narrow = useIsNarrow()
   const [hovered, setHovered] = useState<number | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
@@ -55,7 +57,7 @@ export function AttentionArcs({ trace, scope, selected, onSelect, off = [] }: At
     <figure className="arcs">
       <div className="arcs-scroll" ref={scroller}>
         <svg viewBox={`0 0 ${width} ${height}`} style={{ width: `min(100%, ${width * 1.15}px)`, minWidth: width * 0.7 }} role="group" aria-label="Attention as arrows between words">
-          {heads.map(({ dir, name, weights, isOff }) => {
+          {heads.map(({ dir, name, weights, isOff }, h) => {
             const y = dir < 0 ? room : room + CHIP_H
             const pairs = tokens.flatMap((_, q) => Array.from({ length: q + 1 }, (_, k) => ({ q, k, w: weights[q * T + k] })))
             // The reading word's arrows go on top, strongest last.
@@ -87,10 +89,31 @@ export function AttentionArcs({ trace, scope, selected, onSelect, off = [] }: At
                   .filter(({ q, w }) => q === reader && w >= LABEL_FROM)
                   .map(({ q, k, w }) => {
                     const { label } = arcBetween(words[q], words[k], y, dir, span, 0)
-                    return (
+                    const text = (
                       <text key={k} x={label.x} y={label.y} textAnchor={label.anchor} className="arcs-pct">
                         {formatPct(w)}
                       </text>
+                    )
+                    // Percentages belong to the picked word: while another is only previewed they aren't links.
+                    if (!onPair || reader !== selected) return text
+                    const open = () => onPair(h, k)
+                    return (
+                      <g
+                        key={k}
+                        className="arcs-pair"
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`${name}: how “${tokens[k]}” got ${formatPct(w)}`}
+                        onClick={open}
+                        onKeyDown={(e) => {
+                          if (e.key !== 'Enter' && e.key !== ' ') return
+                          e.preventDefault()
+                          open()
+                        }}
+                      >
+                        <rect x={label.x - (label.anchor === 'middle' ? 22 : 4)} y={label.y - 17} width={44} height={25} rx={6} />
+                        {text}
+                      </g>
                     )
                   })}
               </g>

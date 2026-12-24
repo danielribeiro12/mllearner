@@ -7,6 +7,7 @@ import { NeuronDots } from '../components/NeuronDots'
 import { PartSwitch } from '../components/PartSwitch'
 import { Stepper } from '../components/Stepper'
 import { TokenChip } from '../components/TokenChip'
+import { AddingDetail, SteadyDetail } from '../details/overview'
 import { useViewStore } from '../store/viewStore'
 import { useZoomTo } from '../zoom/useZoomTo'
 import { useExperiment } from './experiment'
@@ -87,11 +88,27 @@ export function OverviewPage() {
         { label: 'Use “the cat ate the”', run: () => setText('the cat ate the') },
         { label: 'Use “the girl sat on the”', run: () => setText('the girl sat on the') },
       ]}
+      details={[
+        {
+          id: 'adding',
+          label: 'How a part changes a word',
+          title: 'Each part adds, it doesn’t replace',
+          lead: 'A word’s numbers travel through the whole model. Each part works out a change, and the change is added to what was there. This is called a skip connection.',
+          body: <AddingDetail />,
+        },
+        {
+          id: 'steady',
+          label: 'Keeping numbers steady',
+          title: 'Keeping the numbers a steady size',
+          lead: 'All that adding makes some words’ numbers grow while others stay small. Before each part, a step called LayerNorm brings them to a similar size.',
+          body: <SteadyDetail />,
+        },
+      ]}
       question="knockout-part"
       terms={[
         { term: 'Language model', meaning: 'A program that guesses the next word. Repeating the guess is how it writes.' },
         { term: 'Transformer block', meaning: 'Attention plus neurons. This model has 2 blocks. Large ones have dozens or more.' },
-        { term: 'What this map leaves out', meaning: 'Two helpers inside each block: one keeps the numbers a steady size (LayerNorm), the other adds each part’s result to what came before (skip connections).' },
+        { term: 'What this map leaves out', meaning: 'Two helpers inside each block, skip connections and LayerNorm. Zoom in to see them.' },
       ]}
     >
       <Panel title="From words to a guess" hint="Click a title to look inside, or flip a switch to take a part out and watch the guess change.">
