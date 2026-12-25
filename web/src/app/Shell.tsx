@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router'
 import { forward, tokenize, type ModelWeights } from '../engine'
 import { JourneyPage } from '../journey/JourneyPage'
 import { stepOf } from '../journey/steps'
+import { LandingPage } from '../landing/LandingPage'
 import { AttentionPage } from '../pages/AttentionPage'
 import { ExperimentContext, type Experiment } from '../pages/experiment'
 import { NeuronsPage } from '../pages/NeuronsPage'
@@ -13,7 +14,6 @@ import { WordsPage } from '../pages/WordsPage'
 import { WritePage } from '../pages/WritePage'
 import { useModelStore } from '../store/modelStore'
 import { openSharedExperiment, useShareUrl } from '../store/useShareUrl'
-import { useProgress } from '../store/progress'
 import { useSentenceText, useViewStore } from '../store/viewStore'
 import { Brand } from './Brand'
 import { useGoTo } from './useGoTo'
@@ -38,7 +38,6 @@ function CurrentPage({ at: { page, block } }: { at: Resolved }) {
 /** Loads the model, then shows the introduction, the journey or one of the open pages. */
 export function Shell() {
   const { status, weights, error, load } = useModelStore()
-  const unlocked = useProgress((s) => s.unlocked)
   const { pathname, search } = useLocation()
 
   useEffect(() => {
@@ -48,10 +47,8 @@ export function Shell() {
   if (status === 'error') return <p className="loading glow">Could not load the model: {error}</p>
   if (!weights) return <p className="loading glow">Loading the model…</p>
 
-  if (pathname === '/') {
-    // The bare site is the journey until it's finished. Older shared links ("/?text=…") meant the overview.
-    return <Navigate to={{ pathname: search || unlocked ? '/overview' : '/journey', search }} replace />
-  }
+  // Older shared links ("/?text=…") meant the overview.
+  if (pathname === '/') return search ? <Navigate to={{ pathname: '/overview', search }} replace /> : <LandingPage weights={weights} />
   const step = stepOf(pathname)
   if (step !== null) return <JourneyPage weights={weights} index={step} />
   const at = resolve(pathname, weights.config.n_layer)
