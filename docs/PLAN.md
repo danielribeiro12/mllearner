@@ -613,6 +613,28 @@ Decisions made here:
 - **View transitions** (`morph.ts`) move the words between scenes: elements with the same `view-transition-name` glide, everything
   else flies past or comes closer. The router runs without React transitions so a step changes in one go. Browsers without
   view transitions show the next step at once.
-- **Addresses:** `/` is the journey until it's finished, then the overview, which moved to `/overview`. Older `/?text=…` links go to
-  the overview.
+- **Addresses:** the overview moved to `/overview`. Older `/?text=…` links still go there. `/` is the introduction (below).
 
+## The introduction and one look
+
+`/` is an introduction page (`web/src/landing/`): the title "Learn how LLMs work", two big buttons, and the model writing live below
+them. The open pages, the bar and the zoomed-in views now share the journey's look and motion.
+
+| Button | First visit | Partway through | Everything open |
+|---|---|---|---|
+| Journey | Start learning | Continue learning (names the step) | Take the journey again |
+| Open pages | I know the basics | I know the basics | Explore the model |
+
+Decisions made here:
+
+- **"I know the basics" unlocks everything.** Someone who says so shouldn't meet locked tabs. The journey stays one click away
+  in the bar.
+- **The introduction shows the real thing.** `LiveSentence` lets the model write (`writeSentence`), so every sentence and arrow is
+  real. It pauses on request and stands still with reduced motion.
+- **One set of parts.** `Word`, `ArcRow` (arrows on the sentence itself) and `Road` serve the journey and the open pages. They replace
+  `TokenChip` and `AttentionArcs`. The attention and write pages draw their arrows on the learner's sentence instead of a copy.
+- **The camera is gone, and GSAP with it.** Screens change with view transitions everywhere. A card on the overview grows into the
+  page it opens and shrinks back on return (`data-leads-to`).
+- **Only words take part when the sentence changes** (`morph` with `wordsOnly`). Browsers don't deliver clicks to anything in a view
+  transition, so "Stop" and "Remove last" went unheard for half a second after every word.
+- **The guess is always in view**, in the foot of every open page, so an experiment shows its effect wherever you are.

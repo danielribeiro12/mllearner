@@ -1,12 +1,12 @@
 # LLM Zoom
 
-See inside a real language model. LLM Zoom runs a tiny GPT in your browser and takes you through it on an animated journey, one
-small step at a time. No background needed.
+Learn how large language models work by stepping inside a real one. LLM Zoom runs a tiny GPT in your browser and takes you
+through it on an animated journey, one small step at a time. No background needed.
 
-![The first step: finish the sentence "the mouse ate the"](web/public/preview.png)
+![The introduction page: "Learn how LLMs work", with the buttons "Start learning" and "I know the basics"](web/public/preview.png)
 
-- **A journey, then a playground.** 22 short steps lead from guessing a word to attention, the math behind it, neurons and writing.
-  Finish them and the whole model opens up, for trying your own sentences.
+- **Two ways in.** "Start learning" leads through 22 short steps, from guessing a word to attention, the math behind it, neurons and
+  writing. "I know the basics" goes straight to the whole model, for trying your own sentences.
 - **Every step is something you do.** Tap words, draw arrows, multiply numbers, wake neurons, solve the last puzzle.
 - **Every number is real.** The model was trained in PyTorch and runs live in the page. Tests check each step of its
   arithmetic against PyTorch.
