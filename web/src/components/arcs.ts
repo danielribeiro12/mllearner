@@ -1,23 +1,8 @@
-/** Layout for AttentionArcs: words on a line, one arc per (reader, read word) pair. Positions only, no model values. */
+/** Shapes for ArcRow: one arc per (reader, read word) pair. Positions only, no model values. */
 export interface ArcWord {
   /** Center of the word's chip. */
   x: number
   w: number
-}
-
-export const CHIP_H = 28
-const PAD = 44 // room for the first and last word's own loop and its label
-
-/** Words in a row, sized for 14px monospace text. */
-export function layoutWords(tokens: readonly string[], gap: number): { words: ArcWord[]; width: number } {
-  let left = PAD
-  const words = tokens.map((t) => {
-    const w = t.length * 8.5 + 18
-    const word = { x: left + w / 2, w }
-    left += w + gap
-    return word
-  })
-  return { words, width: left - gap + PAD }
 }
 
 /** Height of the tallest arc in a row whose first and last words are `span` apart. */

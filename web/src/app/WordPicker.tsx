@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { rowOf, topK } from '../components/display'
+import { prefersLessMotion } from '../components/usePrefersReducedMotion'
 import { BOS, UNK, type Trace } from '../engine'
 import { WORD_GROUPS } from './wordGroups'
 
@@ -16,11 +17,16 @@ export function WordPicker({ trace, replacing, onPick, onClose }: WordPickerProp
   const [filter, setFilter] = useState('')
   const panel = useRef<HTMLDivElement>(null)
 
+  // Under a tall sentence it can open below the window.
+  useEffect(() => {
+    panel.current?.scrollIntoView({ block: 'nearest', behavior: prefersLessMotion() ? 'instant' : 'smooth' })
+  }, [])
+
   useEffect(() => {
     const onPointer = (e: PointerEvent) => {
       const el = e.target as Element
       // The buttons and chips next to the panel drive it, so they don't count as clicking away.
-      if (!panel.current?.contains(el) && !el.closest('.sentence-builder')) onClose()
+      if (!panel.current?.contains(el) && !el.closest('.sentence')) onClose()
     }
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('pointerdown', onPointer)
@@ -40,7 +46,7 @@ export function WordPicker({ trace, replacing, onPick, onClose }: WordPickerProp
     .filter((g) => g.words.length > 0)
 
   return (
-    <div className="word-picker" ref={panel} role="dialog" aria-label={replacing === null ? 'Add a word' : `Change “${replacing}”`}>
+    <div className="picker" ref={panel} role="dialog" aria-label={replacing === null ? 'Add a word' : `Change “${replacing}”`}>
       <form
         onSubmit={(e) => {
           e.preventDefault()

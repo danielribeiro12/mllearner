@@ -2,7 +2,7 @@
  * Quick questions, one per page. Each answer is computed from the real model
  * (mostly on the learner's current sentence), so the questions work for any input.
  */
-import { formatPct, rowOf, topK, wordLabel } from '../components/display'
+import { formatNum, formatPct, rowOf, topK, wordLabel } from '../components/display'
 import { chanceOf, topGuesses } from '../components/guesses'
 import { unitLabel } from '../components/knockouts'
 import { forward, nearestWords, sampleNext, type ModelWeights, type Trace } from '../engine'
@@ -84,7 +84,7 @@ export const CHECKPOINTS: Checkpoint[] = [
     options: () => PROBE_OPTIONS.map((w) => ({ id: w, label: w })),
     answer: ({ weights }) => PROBE_OPTIONS.reduce((a, b) => (likeness(weights, b) > likeness(weights, a) ? b : a)),
     explain: ({ weights }) =>
-      `“stood” scores ${likeness(weights, 'stood').toFixed(2)}, because both words fit the same spot in a sentence: “the cat sat on”, “the cat stood on”. “cheese” scores ${likeness(weights, 'cheese').toFixed(2)}, so they have little in common.`,
+      `“stood” scores ${formatNum(likeness(weights, 'stood'))}, because both words fit the same spot in a sentence: “the cat sat on”, “the cat stood on”. “cheese” scores ${formatNum(likeness(weights, 'cheese'))}, so they have little in common.`,
   },
   {
     id: 'attention-focus',

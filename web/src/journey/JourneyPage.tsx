@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router'
+import { Brand } from '../app/Brand'
 import { DetailDialog } from '../details/DetailDialog'
 import type { ModelWeights } from '../engine'
+import { prefersLessMotion } from '../components/usePrefersReducedMotion'
 import { useProgress } from '../store/progress'
-import { morph } from './morph'
+import { morph } from '../app/morph'
 import { makeRun } from './run'
 import { StepList } from './StepList'
 import { CHAPTERS, stepPath, STEPS } from './steps'
@@ -74,11 +76,10 @@ export function JourneyPage({ weights, index }: JourneyPageProps) {
   // On a small screen what just appeared can be hidden behind the footer: bring it into view.
   useEffect(() => {
     if (!done) return
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let height = 0
     const reveal = () => {
       const now = document.documentElement.scrollHeight
-      if (now > height) window.scrollTo({ top: now, behavior: still ? 'instant' : 'smooth' })
+      if (now > height) window.scrollTo({ top: now, behavior: prefersLessMotion() ? 'instant' : 'smooth' })
       height = now
     }
     reveal()
@@ -96,9 +97,9 @@ export function JourneyPage({ weights, index }: JourneyPageProps) {
   const { Scene } = step
 
   return (
-    <div className="journey" style={{ '--hue': chapter.hue } as CSSProperties}>
-      <header className="j-bar">
-        <span className="brand">LLM Zoom</span>
+    <div className="journey glow" style={{ '--hue': chapter.hue } as CSSProperties}>
+      <header className="bar">
+        <Brand />
         <Trail at={index} open={open} onGo={go} />
         <button type="button" className="btn small" onClick={() => setListOpen(true)}>
           All steps
@@ -106,23 +107,23 @@ export function JourneyPage({ weights, index }: JourneyPageProps) {
       </header>
 
       <main className="j-main">
-        <div className="j-head" key={`head-${step.id}`}>
-          <p className="j-chapter">{chapter.name}</p>
+        <div className="head" key={`head-${step.id}`}>
+          <p className="kicker">{chapter.name}</p>
           <h1 ref={heading} tabIndex={-1}>
             {step.title}
           </h1>
-          <p className="j-text">{step.text}</p>
+          <p className="lead">{step.text}</p>
         </div>
-        <section className="j-stage" key={step.id} aria-label={step.title}>
+        <section className="stage" key={step.id} aria-label={step.title}>
           <Scene run={run} onDone={(note) => setFinished({ step: index, note })} />
         </section>
       </main>
 
-      <footer className={done ? 'j-foot done' : 'j-foot'}>
+      <footer className={done ? 'foot done' : 'foot'}>
         <button type="button" className="btn" onClick={() => go(index - 1)} disabled={index === 0}>
           Back
         </button>
-        <p className="j-say" role="status" key={`${step.id}-${done}`}>
+        <p className="say" role="status" key={`${step.id}-${done}`}>
           {done ? (finished.note ?? step.takeaway(run)) : step.task}
         </p>
         {isLast ? (
@@ -130,7 +131,7 @@ export function JourneyPage({ weights, index }: JourneyPageProps) {
             Walk it again
           </button>
         ) : (
-          <button type="button" className={ready ? 'btn primary j-next' : 'btn j-next'} onClick={() => go(index + 1)}>
+          <button type="button" className={ready ? 'btn primary foot-next' : 'btn foot-next'} onClick={() => go(index + 1)}>
             {ready ? 'Next' : 'Skip'}
           </button>
         )}

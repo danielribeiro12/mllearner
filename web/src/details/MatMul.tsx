@@ -39,10 +39,10 @@ export function MatMul({ trace, id, labels, rowNames, colNames, tokens, cells, s
         <span className="mm-op">×</span>
         <NumberGrid label={labels[1]} data={bData} rows={bRows} cols={bCols} colNames={colNames} tokens={tokens === 'both' ? 'cols' : undefined} cell={cells[1]} litCol={col} />
         <span className="mm-op">=</span>
-        <NumberGrid label={labels[2]} data={e.data} rows={e.shape[0]} cols={e.shape[1]} rowNames={rowNames} colNames={colNames} tokens={tokens} cell={cells[2]} picked={{ row, col }} onPick={(r, c) => setPick({ row: r, col: c })} />
+        <NumberGrid label={labels[2]} data={e.data} rows={e.shape[0]} cols={e.shape[1]} rowNames={rowNames} colNames={colNames} tokens={tokens} cell={cells[2]} picked={{ row, col }} onPick={(r, c) => setPick({ row: r, col: c })} wave />
       </div>
       <p className="panel-note">Click any square in the last grid. The outlined row and column are the numbers it was made from.</p>
-      <Products dot={dotProduct(trace, id, row, col)} {...describe(row, col)} />
+      <Products key={`${row}:${col}`} dot={dotProduct(trace, id, row, col)} {...describe(row, col)} />
     </>
   )
 }

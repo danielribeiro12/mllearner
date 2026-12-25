@@ -48,10 +48,10 @@ export function NetworkDiagram({ input, neurons, output, wIn, wOut, picked, onPi
       <text x={X.output + 50} y={18} textAnchor="end">{nOut} numbers out</text>
       {web}
       {pickedIn.map((w, i) => (
-        <line key={i} x1={X.input} y1={yAt(i, nIn)} x2={X.neurons} y2={yAt(picked, n)} {...line(w, mIn)} />
+        <line key={`${picked}-${i}`} className="lit" pathLength={1} x1={X.input} y1={yAt(i, nIn)} x2={X.neurons} y2={yAt(picked, n)} {...line(w, mIn)} />
       ))}
       {pickedOut.map((w, o) => (
-        <line key={o} x1={X.neurons} y1={yAt(picked, n)} x2={X.output} y2={yAt(o, nOut)} {...line(w, mOut)} />
+        <line key={`${picked}-${o}`} className="lit onward" pathLength={1} x1={X.neurons} y1={yAt(picked, n)} x2={X.output} y2={yAt(o, nOut)} {...line(w, mOut)} />
       ))}
       {Array.from(input, (v, i) => (
         <circle key={i} cx={X.input} cy={yAt(i, nIn)} r={9} fill={color.input(v)} />

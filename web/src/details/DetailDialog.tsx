@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { zoomOrigin } from './useDetail'
 
 export interface Detail {
   /** Name in the URL: ?zoom=<id>. */
@@ -19,6 +20,8 @@ export function DetailDialog({ detail, onClose, closeLabel = 'Zoom out' }: { det
     const el = dialog.current
     if (!el) return
     el.showModal()
+    const from = zoomOrigin()
+    if (from) el.style.transformOrigin = `${from.x - el.offsetLeft}px ${from.y - el.offsetTop}px`
     // Start at the top, not at the first button.
     el.querySelector<HTMLElement>('#detail-title')?.focus()
     return () => el.close()
@@ -45,7 +48,7 @@ export function DetailDialog({ detail, onClose, closeLabel = 'Zoom out' }: { det
             {closeLabel}
           </button>
         </div>
-        <p className="panel-hint">{detail.lead}</p>
+        <p className="hint">{detail.lead}</p>
         {detail.body}
       </div>
     </dialog>

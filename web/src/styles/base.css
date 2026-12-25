@@ -1,0 +1,1087 @@
+/*
+ * The look of the whole site: the light, the frame, words, cards, arrows and
+ * the motion they share. Used by the introduction, the journey and the open
+ * pages alike, so they stay one design. What belongs to only one of them is in
+ * its own stylesheet.
+ */
+
+/* The journey: one scene at a time, on a page that fills the window. Buttons, bars and switches are the site's own (app.css). */
+
+/* The light behind each chapter. Registered, so it can fade from one hue to the next. */
+@property --hue {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 60;
+}
+/* The light behind every screen. Set --hue to choose its color. It fills the window and stays put while a long page scrolls over it. */
+.glow {
+  position: relative;
+  isolation: isolate;
+  transition: --hue 1.4s ease;
+}
+.glow::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(70vmax 46vmax at 50% 42%, oklch(0.945 0.05 var(--hue)), transparent 72%),
+    radial-gradient(46vmax 40vmax at 88% 96%, oklch(0.96 0.035 calc(var(--hue) + 50)), transparent 70%),
+    var(--page);
+}
+
+.brand {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+/* Buttons */
+.btn {
+  padding: 8px 14px;
+  font-size: 15px;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+.btn:hover:not(:disabled),
+.btn[aria-expanded='true'] {
+  border-color: var(--ink-3);
+}
+.btn:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+.btn.primary {
+  font-weight: 600;
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.btn.primary:disabled {
+  opacity: 0.4;
+}
+.btn.small {
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 4px 10px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.link {
+  padding: 0;
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.segments {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--surface-2);
+  border-radius: var(--radius-s);
+}
+.segments button {
+  padding: 5px 12px;
+  font-size: 14px;
+  color: var(--ink-2);
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.segments button[aria-pressed='true'] {
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+/* On/off switch: the knob, wherever it sits */
+.switch {
+  flex: none;
+  position: relative;
+  display: inline-block;
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--ink);
+  transition: background 0.2s;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 17px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.2s;
+}
+[aria-checked='false'] > .switch,
+[aria-checked='false'] > .part-title > .switch {
+  background: #b9b9c4;
+}
+[aria-checked='false'] > .switch::after,
+[aria-checked='false'] > .part-title > .switch::after {
+  left: 3px;
+}
+.part-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  margin: -6px;
+  font-size: 14px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.panel-note {
+  margin-top: 12px !important;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+/* Guess bars: every probability and every firing strength */
+.guess-bars {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guess-bars li {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.gb-word {
+  font-family: var(--font-mono);
+  text-align: right;
+}
+.gb-track {
+  display: block;
+  height: 14px;
+  background: #f0efed;
+  border-radius: 4px;
+}
+.gb-fill {
+  display: block;
+  height: 100%;
+  background: #a8a29e;
+  border-radius: 4px;
+  transition: width 0.35s ease-out;
+}
+.gb-fill.accent {
+  background: var(--accent);
+}
+.gb-pct {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+/* The four parts, as switches (the journey's last puzzle) */
+.part-result.changed {
+  color: var(--accent);
+}
+.part-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.part-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.part-card:hover {
+  border-color: var(--ink-3);
+}
+.part-card[aria-checked='false'],
+.map-card.off {
+  background: var(--surface-2);
+  border-style: dashed;
+}
+.part-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.part-does {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.part-result {
+  margin-top: auto;
+  font-size: 14px;
+  font-weight: 600;
+}
+.number-strip {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 2px;
+}
+/* Neurons */
+.neuron-dots {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  max-width: 400px;
+}
+.neuron-dots > * {
+  aspect-ratio: 1;
+  padding: 0;
+  background: color-mix(in oklab, var(--accent) calc(var(--fire) * 100%), #f0efed);
+  border: none;
+  border-radius: 50%;
+  transition: background 0.3s;
+}
+.neuron-dots button {
+  cursor: pointer;
+}
+.neuron-dots button:hover {
+  box-shadow: 0 0 0 2px var(--line-2);
+}
+.neuron-dots button[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
+}
+.neuron-dots.mini {
+  grid-template-columns: repeat(11, 1fr);
+  gap: 2px;
+}
+.segments.wrap {
+  flex-wrap: wrap;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 18px;
+}
+/* Moving between scenes: onward, the old one flies past and the new one comes up from the distance. */
+::view-transition {
+  pointer-events: none;
+}
+/* A change to the sentence: only the words take part, so everything else stays live. */
+html[data-words-only],
+html[data-words-only] :is(.bar, .head, .stage, .foot, .tab-pill, .tab-label) {
+  view-transition-name: none;
+}
+::view-transition-group(*) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.3, 0.75, 0.2, 1);
+}
+::view-transition-old(scene-stage),
+::view-transition-old(scene-head) {
+  animation: fly-past 0.36s ease-in both;
+}
+::view-transition-new(scene-stage),
+::view-transition-new(scene-head) {
+  animation: come-closer 0.6s 0.12s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+html[data-travel='out']::view-transition-old(scene-stage),
+html[data-travel='out']::view-transition-old(scene-head) {
+  animation-name: fall-back;
+}
+html[data-travel='out']::view-transition-new(scene-stage),
+html[data-travel='out']::view-transition-new(scene-head) {
+  animation-name: return;
+}
+/* Two titles can't be read at once: the old one leaves before the new one arrives. */
+::view-transition-old(scene-head) {
+  animation-duration: 0.17s;
+}
+::view-transition-new(scene-head) {
+  animation-delay: 0.17s;
+}
+@keyframes fly-past {
+  to {
+    opacity: 0;
+    transform: scale(1.18);
+    filter: blur(5px);
+  }
+}
+@keyframes come-closer {
+  from {
+    opacity: 0;
+    transform: scale(0.84) translateY(18px);
+  }
+}
+@keyframes fall-back {
+  to {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+}
+@keyframes return {
+  from {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+}
+/* Small motions the scenes share */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes cell-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2) translateX(-24px);
+  }
+}
+.rise {
+  animation: rise 0.55s ease-out both;
+}
+.pop {
+  display: inline-block;
+  animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.unroll .number-strip span {
+  animation: cell-in 0.42s cubic-bezier(0.25, 1.2, 0.4, 1) both;
+  animation-delay: calc(var(--i) * 38ms);
+}
+/* Words */
+.words {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.word {
+  padding: 7px 15px;
+  font: 500 20px/1.35 var(--font-mono);
+  color: var(--token-color);
+  background: var(--token-tint);
+  border: 1.5px solid var(--token-color);
+  border-radius: 11px;
+  white-space: nowrap;
+  transition: transform 0.2s, background 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.2s;
+}
+.word.lit {
+  color: #fff;
+  background: var(--token-color);
+}
+.word.picked {
+  box-shadow: 0 0 0 3px var(--page), 0 0 0 6px var(--accent);
+}
+.word.dim {
+  opacity: 0.38;
+}
+.words.small {
+  gap: 8px;
+}
+.words.small .word {
+  padding: 4px 10px;
+  font-size: 16px;
+}
+.words.big .word,
+.words.big .blank {
+  padding: 10px 20px;
+  font-size: clamp(20px, 3vw, 30px);
+  border-radius: 14px;
+}
+.aside {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.blank {
+  min-width: 2.2ch;
+  padding: 7px 15px;
+  font: 600 20px/1.35 var(--font-mono);
+  text-align: center;
+  color: var(--ink-3);
+  border: 2px dashed var(--ink-3);
+  border-radius: 11px;
+}
+.blank.filled {
+  color: #fff;
+  background: var(--accent);
+  border: 2px solid var(--accent);
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.choice {
+  padding: 11px 22px;
+  font: 500 19px var(--font-mono);
+  background: var(--surface);
+  border: 1.5px solid var(--line-2);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.choice:hover {
+  border-color: var(--ink);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(24, 24, 27, 0.1);
+}
+.choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+.card {
+  width: 100%;
+  max-width: 480px;
+  box-sizing: border-box;
+  padding: 20px 24px 22px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 10px 40px rgba(24, 24, 27, 0.06);
+}
+.card h2 {
+  margin: 0 0 14px;
+  font-size: 16px;
+}
+.card .gb-fill {
+  animation: bar-in 0.7s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes bar-in {
+  from {
+    width: 0;
+  }
+}
+.empty-note {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--ink-3);
+}
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  width: 100%;
+}
+.side > div:first-child:not(.part-grid) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+.readout {
+  min-height: 28px;
+  font-size: 18px;
+  text-align: center;
+}
+.readout b {
+  font-variant-numeric: tabular-nums;
+}
+/* Where something is about to appear */
+.slot {
+  display: block;
+  width: 100%;
+  height: 34px;
+  box-sizing: border-box;
+  border: 1.5px dashed var(--line-2);
+  border-radius: 8px;
+}
+.plain-word {
+  font: 600 20px var(--font-mono);
+  text-align: right;
+}
+/* Attention as arrows */
+.arc-row {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.arc-row > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.arc-row .words {
+  flex-wrap: nowrap;
+  gap: clamp(8px, 3.4vw, 44px);
+  /* Room for the last word's arrow to itself. */
+  padding-right: 34px;
+}
+.arc path {
+  fill: none;
+  stroke-dasharray: 1;
+  animation: draw 0.75s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  animation-delay: calc(var(--order) * 90ms);
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.arc polygon {
+  animation: appear 0.2s backwards;
+  animation-delay: calc(var(--order) * 90ms + 620ms);
+}
+.arc text {
+  font: 700 15px var(--font-sans);
+  fill: var(--ink);
+  stroke: var(--page);
+  stroke-width: 5px;
+  paint-order: stroke;
+  animation: appear 0.35s backwards;
+  animation-delay: calc(var(--order) * 90ms + 700ms);
+}
+.arc.faint path {
+  animation: none;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes throb {
+  50% {
+    transform: scale(1.09);
+  }
+}
+/* Neurons */
+.field .neuron-dots.mini {
+  grid-template-columns: repeat(16, 1fr);
+  gap: 11px;
+  width: min(720px, 86vw);
+  max-width: none;
+}
+.field .neuron-dots span {
+  transform: scale(calc(0.62 + var(--fire) * 0.5));
+  box-shadow: 0 0 calc(var(--fire) * 26px) calc(var(--fire) * 5px) rgba(194, 65, 12, 0.35);
+  transition: background 0.5s, transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.5s;
+}
+.side .neuron-dots {
+  width: 100%;
+  max-width: 340px;
+}
+/* The road through both blocks */
+.road {
+  --gap: calc(100% / (var(--stops) + 1));
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  margin-bottom: 34px;
+  padding: 60px 0 0;
+}
+.road ol {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  text-align: center;
+  color: var(--ink-3);
+}
+.road li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  transition: color 0.4s;
+}
+.road li.walked {
+  font-weight: 600;
+  color: var(--ink);
+}
+.road-dot {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  background: var(--surface);
+  border: 3px solid var(--line-2);
+  border-radius: 50%;
+  transition: border-color 0.4s 0.3s;
+}
+.walked .road-dot {
+  border-color: var(--accent);
+}
+.road-line {
+  position: absolute;
+  top: 66px;
+  left: 10%;
+  width: 80%;
+  height: 4px;
+  background: var(--line-2);
+  border-radius: 2px;
+}
+.road-line.walked {
+  width: calc(80% * var(--at) / var(--stops));
+  background: var(--accent);
+  transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.road-block {
+  position: absolute;
+  z-index: -1;
+  top: 48px;
+  bottom: -32px;
+  left: calc(var(--from) * 20% + 8px);
+  width: calc((var(--to) - var(--from) + 1) * 20% - 16px);
+  box-sizing: border-box;
+  display: grid;
+  align-items: end;
+  padding-bottom: 7px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--ink-3);
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.road-word {
+  position: absolute;
+  top: 0;
+  left: calc(10% + 80% * var(--at) / var(--stops));
+  transform: translateX(-50%);
+  transition: left 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The frame: bar, heading, stage and foot */
+/* The path */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 28px;
+  view-transition-name: journey-bar;
+}
+.head {
+  position: relative;
+  z-index: 1;
+  max-width: 740px;
+  text-align: center;
+  view-transition-name: scene-head;
+}
+.head > * {
+  margin: 0;
+}
+.kicker {
+  font-size: 15px;
+  font-weight: 600;
+  color: oklch(0.5 0.11 var(--hue));
+}
+.head h1 {
+  margin: 6px 0 12px;
+  font-size: clamp(28px, 4.4vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  outline: none;
+}
+.lead {
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.55;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 960px;
+  view-transition-name: scene-stage;
+}
+.stage p {
+  margin: 0;
+}
+.stage .btn.primary {
+  padding: 11px 20px;
+  font-size: 16px;
+  border-radius: 10px;
+  transition: opacity 0.35s, transform 0.35s;
+}
+/* Once its work is done a button steps aside, so the eye goes to Next. */
+.stage .btn.primary:disabled:not([aria-busy='true']) {
+  opacity: 0;
+  transform: scale(0.92);
+}
+/* What to do, what it showed, and the way on */
+.foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 8;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  min-height: 60px;
+  padding: 14px 28px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line);
+  view-transition-name: journey-foot;
+}
+.say {
+  justify-self: center;
+  max-width: 68ch;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: pretty;
+  animation: rise 0.45s ease-out;
+}
+.foot:not(.done) .say {
+  font-weight: 600;
+}
+.foot.done .say::before {
+  content: '✓';
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: #15803d;
+  border-radius: 50%;
+  animation: pop 0.45s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+.foot .btn {
+  min-width: 84px;
+  padding: 11px 18px;
+  font-size: 16px;
+  border-radius: 10px;
+}
+.foot .btn:disabled {
+  visibility: hidden;
+}
+.foot.done .foot-next {
+  animation: beckon 2.2s 0.7s ease-in-out infinite;
+}
+@keyframes beckon {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(24, 24, 27, 0.28);
+  }
+  60% {
+    box-shadow: 0 0 0 10px rgba(24, 24, 27, 0);
+  }
+}
+button.word {
+  cursor: pointer;
+}
+button.word:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(24, 24, 27, 0.12);
+}
+.number-strip span {
+  height: 34px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  transition: background 0.55s;
+}
+.ng-cells.veiled button,
+.ng-cells.veiled .ng-cell {
+  visibility: hidden;
+}
+.ng-cells.veiled {
+  background: linear-gradient(var(--surface), var(--surface));
+  outline: 1.5px dashed var(--line-2);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.ng-cells.revealed .ng-cell {
+  animation: pop 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: calc(var(--i) * 55ms);
+}
+@media (max-width: 760px) {
+  .btn.small {
+    min-height: 38px;
+  }
+  .part-grid {
+    gap: 10px;
+  }
+  .part-card {
+    padding: 12px;
+  }
+  .words {
+    gap: 8px;
+  }
+  .word,
+  .blank {
+    padding: 6px 11px;
+    font-size: 17px;
+  }
+  .words.big .word,
+  .words.big .blank {
+    padding: 8px 12px;
+    font-size: 20px;
+  }
+  .arc-row .words {
+    gap: 7px;
+    padding-right: 20px;
+  }
+  .arc-row .word {
+    padding: 5px 7px;
+    font-size: 15px;
+  }
+  .side {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .plain-word {
+    font-size: 16px;
+  }
+  .card {
+    padding: 16px;
+  }
+  .field .neuron-dots.mini {
+    grid-template-columns: repeat(11, 1fr);
+    gap: 9px;
+    width: min(340px, 86vw);
+  }
+  .side .neuron-dots {
+    grid-template-columns: repeat(10, 1fr);
+  }
+  .road ol {
+    font-size: 11.5px;
+  }
+  .road-block {
+    left: calc(var(--from) * 20% + 2px);
+    width: calc((var(--to) - var(--from) + 1) * 20% - 4px);
+  }
+  .bar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding: 10px 16px 4px;
+  }
+  .stage {
+    gap: 20px;
+  }
+  .foot {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+  }
+  .say {
+    grid-column: 1 / -1;
+    order: -1;
+    font-size: 16px;
+  }
+  .foot .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 1080px) {
+  .neuron-dots.mini {
+    grid-template-columns: repeat(16, 1fr);
+    max-width: 260px;
+  }
+}
+
+@media (max-height: 780px) and (min-width: 761px) {
+  .card .guess-bars {
+    gap: 6px;
+  }
+  .side .neuron-dots {
+    max-width: 270px;
+  }
+  .card {
+    padding: 14px 20px 16px;
+  }
+  .bar {
+    padding-block: 8px;
+  }
+  .stage {
+    gap: 14px;
+  }
+  .foot {
+    padding-block: 10px;
+  }
+  .kicker {
+    display: none;
+  }
+  .head h1 {
+    margin: 0 0 6px;
+  }
+  .lead {
+    font-size: 16px;
+  }
+  .head h1 {
+    font-size: clamp(26px, 3.4vw, 38px);
+  }
+}
+
+/* On scrolling pages the bar stays in view. */
+.bar.fixed {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(250, 250, 249, 0.72);
+  backdrop-filter: blur(16px);
+}
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  margin: 0;
+  font-size: 18px;
+  color: var(--ink-2);
+}
+
+/* Sentences too long for big words */
+.words.many,
+.many .words {
+  gap: 9px;
+}
+.words.many .word,
+.many .word,
+.many .blank {
+  padding: 4px 9px;
+  font-size: 15px;
+  border-radius: 8px;
+}
+.word.unseen {
+  visibility: hidden;
+}
+.arc-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.live-sentence .word:not(.unseen) {
+  animation: arrive 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.7);
+  }
+}
+.arc path {
+  transition: stroke-width 0.4s, opacity 0.4s;
+}
+.arc.off path {
+  stroke-dasharray: 0.018 0.018;
+  animation: none;
+}
+.arc.off text {
+  fill: var(--ink-3);
+}
+.arc-pair {
+  cursor: pointer;
+}
+.arc-pair rect {
+  fill: transparent;
+}
+.arc-pair:hover rect,
+.arc-pair:focus-visible rect {
+  fill: var(--surface);
+  stroke: var(--ink);
+}
+.arc-name {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.arc-name.below {
+  top: auto;
+  bottom: 6px;
+}
+.field.pick .neuron-dots {
+  width: min(350px, 82vw);
+  max-width: none;
+  gap: 11px;
+}
+.field.pick .neuron-dots button {
+  transform: scale(calc(0.74 + var(--fire) * 0.36));
+  box-shadow: 0 0 calc(var(--fire) * 26px) calc(var(--fire) * 5px) rgba(194, 65, 12, 0.35);
+  transition: background 0.5s, transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.4s;
+}
+.field.pick .neuron-dots button:hover {
+  transform: scale(1.12);
+}
+.field.pick .neuron-dots button[aria-pressed='true'] {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 3px var(--page), 0 0 0 6px var(--ink);
+}
+.road li button {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.road li button:hover .road-dot {
+  border-color: var(--ink);
+}
+
+/* A box on one screen that becomes the stage of the next: it grows, and its content changes on the way. */
+::view-transition-group(zoom-box) {
+  animation-duration: 0.65s;
+}
+::view-transition-old(zoom-box),
+::view-transition-new(zoom-box) {
+  height: 100%;
+  overflow: clip;
+  object-fit: cover;
+  object-position: top;
+}
+::view-transition-old(zoom-box) {
+  animation-duration: 0.3s;
+}
+::view-transition-new(zoom-box) {
+  animation-duration: 0.5s;
+  animation-delay: 0.1s;
+}
+
+/* Less motion for those who ask for it, on every screen. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}

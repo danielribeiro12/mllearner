@@ -1,17 +1,18 @@
-import { useCallback, useState, type MouseEvent, type ReactNode } from 'react'
-import { MiniArcs } from '../components/AttentionArcs'
+import { Fragment, useCallback, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { useGoTo } from '../app/useGoTo'
+import { maxAbsFinite, tokenColor } from '../components/colors'
 import { formatPct, rowOf, wordLabel } from '../components/display'
 import { GuessBars } from '../components/GuessBars'
 import { topGuesses } from '../components/guesses'
+import { MiniArcs } from '../components/MiniArcs'
+import { NumberStrip } from '../components/NumberStrip'
 import { NeuronDots } from '../components/NeuronDots'
 import { PartSwitch } from '../components/PartSwitch'
 import { Stepper } from '../components/Stepper'
-import { TokenChip } from '../components/TokenChip'
 import { AddingDetail, SteadyDetail } from '../details/overview'
 import { useViewStore } from '../store/viewStore'
-import { useZoomTo } from '../zoom/useZoomTo'
 import { useExperiment } from './experiment'
-import { Page, Panel } from './Page'
+import { Page } from './Page'
 import { partName, PARTS, type ModelPart } from './puzzle'
 import { blockPath, pageOf } from './routes'
 
@@ -24,17 +25,17 @@ interface CardProps {
   children: ReactNode
 }
 
-/** One stop on the map. Its title opens the page about it. */
+/** One stop on the map. It opens the page about it. */
 function MapCard({ title, to, lit, off, control, children }: CardProps) {
-  const zoomTo = useZoomTo()
+  const goTo = useGoTo()
   return (
-    <div className={`map-card${lit ? ' lit' : ''}${off ? ' off' : ''}`} data-zoom-to={to}>
+    <div className={`map-card${lit ? ' lit' : ''}${off ? ' off' : ''}`} data-leads-to={to}>
       <div className="map-card-head">
         <a
           href={to}
           onClick={(e: MouseEvent<HTMLAnchorElement>) => {
             e.preventDefault()
-            zoomTo(to, e.currentTarget.closest('.map-card'))
+            goTo(to, e.currentTarget.closest('.map-card'))
           }}
         >
           {title}
@@ -46,16 +47,18 @@ function MapCard({ title, to, lit, off, control, children }: CardProps) {
   )
 }
 
-const Arrow = () => <span className="map-arrow" aria-hidden />
+/** The way to the next stop. A packet runs along it when that stop's turn comes. */
+const Arrow = ({ busy }: { busy: boolean }) => <span className={busy ? 'map-arrow busy' : 'map-arrow'} aria-hidden />
 
 /** The whole model as a map: words in, two rounds of attention and neurons, a guess out. */
 export function OverviewPage() {
   const { trace, selected } = useExperiment()
   const { knockouts, toggleKnockout, setText } = useViewStore()
-  const [step, setStep] = useState(PARTS.length + 1)
+  const last = PARTS.length + 1
+  const [step, setStep] = useState(last)
   const onStep = useCallback((s: number) => setStep(s), [])
   const [top] = topGuesses(trace, 1)
-  const last = PARTS.length + 1
+  const numbers = trace.get('embed.out')
 
   const captions = [
     'Your words go in, after a “start” marker that shows where the text begins. The model turns each one into numbers.',
@@ -66,14 +69,8 @@ export function OverviewPage() {
   const card = (p: ModelPart, i: number) => {
     const neurons = trace.get(`block.${p.block}.mlp.gelu`)
     return (
-      <MapCard key={p.unit} title={p.title} to={blockPath(p.page, p.block)} lit={step === i + 1} off={knockouts.includes(p.unit)} control={<PartSwitch unit={p.unit} />}>
-        {p.page === 'attention' ? (
-          <svg className="map-arcs" viewBox="0 0 150 66" aria-hidden>
-            <MiniArcs trace={trace} scope={p.unit} selected={selected} x={0} y={0} w={150} h={66} />
-          </svg>
-        ) : (
-          <NeuronDots values={rowOf(neurons.data, neurons.shape[1], selected)} />
-        )}
+      <MapCard title={p.title} to={blockPath(p.page, p.block)} lit={step === i + 1} off={knockouts.includes(p.unit)} control={<PartSwitch unit={p.unit} />}>
+        {p.page === 'attention' ? <MiniArcs trace={trace} scope={p.unit} selected={selected} /> : <NeuronDots values={rowOf(neurons.data, neurons.shape[1], selected)} />}
       </MapCard>
     )
   }
@@ -82,7 +79,7 @@ export function OverviewPage() {
     <Page
       id="overview"
       title="The whole model on one page"
-      lead="Your words go in on one side and a guess for the next word comes out on the other. In between are two blocks built the same way, each with two parts: attention and neurons."
+      lead="Your words go in, pass through two blocks of attention and neurons, and a guess for the next word comes out."
       tryThis={[
         { label: 'Switch block 1 attention on or off', run: () => toggleKnockout('block.0.attn') },
         { label: 'Use “the cat ate the”', run: () => setText('the cat ate the') },
@@ -111,36 +108,36 @@ export function OverviewPage() {
         { term: 'What this map leaves out', meaning: 'Two helpers inside each block, skip connections and LayerNorm. Zoom in to see them.' },
       ]}
     >
-      <Panel title="From words to a guess" hint="Click a title to look inside, or flip a switch to take a part out and watch the guess change.">
-        <div className="map">
-          <MapCard title="Your words" to={pageOf('words').path} lit={step === 0}>
-            <div className="map-words">
-              {trace.tokens.map((t, i) => (
-                <TokenChip key={i} token={t} position={i} />
-              ))}
+      <div className="map">
+        <MapCard title="Words" to={pageOf('words').path} lit={step === 0}>
+          <div className="map-words">
+            {trace.tokens.map((t, i) => (
+              <span key={i} style={{ '--token-color': tokenColor(i) } as CSSProperties}>
+                <NumberStrip values={rowOf(numbers.data, numbers.shape[1], i)} maxAbs={maxAbsFinite(numbers.data)} label={`The numbers for ${wordLabel(t)}`} />
+              </span>
+            ))}
+          </div>
+        </MapCard>
+        <Arrow busy={step === 1} />
+        {[0, 1].map((b) => (
+          <Fragment key={b}>
+            <div className="map-block">
+              <span className="map-block-name">Block {b + 1}</span>
+              {card(PARTS[2 * b], 2 * b)}
+              <Arrow busy={step === 2 * b + 2} />
+              {card(PARTS[2 * b + 1], 2 * b + 1)}
             </div>
-          </MapCard>
-          <Arrow />
-          {[0, 1].map((b) => (
-            <div key={b} className="map-block-wrap">
-              <div className="map-block">
-                <span className="map-block-name">Block {b + 1}</span>
-                {card(PARTS[2 * b], 2 * b)}
-                <Arrow />
-                {card(PARTS[2 * b + 1], 2 * b + 1)}
-              </div>
-              <Arrow />
-            </div>
-          ))}
-          <MapCard title="Next-word guess" to={pageOf('prediction').path} lit={step === last}>
-            <GuessBars guesses={topGuesses(trace, 4)} />
-          </MapCard>
-        </div>
-        <p className="takeaway inline" role="status">
-          {captions[step]}
-        </p>
-        <Stepper count={captions.length} step={step} onStep={onStep} />
-      </Panel>
+            <Arrow busy={step === 2 * b + 3} />
+          </Fragment>
+        ))}
+        <MapCard title="Next-word guess" to={pageOf('prediction').path} lit={step === last}>
+          <GuessBars guesses={topGuesses(trace, 4)} />
+        </MapCard>
+      </div>
+      <p className="readout" role="status" key={step}>
+        {captions[step]}
+      </p>
+      <Stepper count={captions.length} step={step} onStep={onStep} />
     </Page>
   )
 }

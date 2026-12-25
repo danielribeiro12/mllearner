@@ -12,7 +12,7 @@ interface StripRow {
 export function StripRows({ rows }: { rows: readonly StripRow[] }) {
   const maxAbs = Math.max(...rows.map((r) => maxAbsFinite(r.values)))
   return (
-    <div className="strip-sum">
+    <div className="strip-sum unroll">
       {rows.map((r) => (
         <div key={r.name} className="strip-sum-row">
           <span className="mm-op">{r.op}</span>

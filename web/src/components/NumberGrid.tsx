@@ -21,17 +21,19 @@ interface NumberGridProps {
   onPick?(row: number, col: number): void
   /** Holds the cells back (false), then lets them appear one after another (true). */
   revealed?: boolean
+  /** Lets the cells fill in quickly, from the first to the last. */
+  wave?: boolean
 }
 
 /** A grid of numbers as colored cells: red above zero, blue below. Pickable when `onPick` is given. */
-export function NumberGrid({ label, data, rows, cols, rowNames, colNames, tokens, cell, litRow, litCol, picked, onPick, revealed }: NumberGridProps) {
+export function NumberGrid({ label, data, rows, cols, rowNames, colNames, tokens, cell, litRow, litCol, picked, onPick, revealed, wave }: NumberGridProps) {
   const color = divergingColor(maxAbsFinite(data))
   const hue = (i: number, on: boolean): CSSProperties | undefined => (on ? { color: tokenColor(i) } : undefined)
   const renderCell = (r: number, c: number) => {
     const v = data[r * cols + c]
     const name = `${rowNames ? `${wordLabel(rowNames[r])}, ` : ''}${colNames ? `${wordLabel(colNames[c])}: ` : ''}${Number.isFinite(v) ? formatNum(v) : 'hidden'}`
     const className = r === litRow || c === litCol ? 'ng-cell lit' : 'ng-cell'
-    const style = { background: color(v), '--i': r * cols + c } as CSSProperties
+    const style = { background: color(v), '--i': r * cols + c, '--part': (r * cols + c) / (rows * cols) } as CSSProperties
     return onPick ? (
       <button key={`${r}-${c}`} type="button" className={className} style={style} title={name} aria-label={name} aria-pressed={picked?.row === r && picked.col === c} onClick={() => onPick(r, c)} />
     ) : (
@@ -43,7 +45,7 @@ export function NumberGrid({ label, data, rows, cols, rowNames, colNames, tokens
       <figcaption>
         {label} <small>{rows} × {cols}</small>
       </figcaption>
-      <div className={revealed === undefined ? 'ng-cells' : revealed ? 'ng-cells revealed' : 'ng-cells veiled'} style={{ gridTemplateColumns: `${rowNames ? 'auto ' : ''}repeat(${cols}, ${cell}px)`, gridTemplateRows: colNames && 'auto', gridAutoRows: `${cell}px` }}>
+      <div className={wave ? 'ng-cells wave' : revealed === undefined ? 'ng-cells' : revealed ? 'ng-cells revealed' : 'ng-cells veiled'} style={{ gridTemplateColumns: `${rowNames ? 'auto ' : ''}repeat(${cols}, ${cell}px)`, gridTemplateRows: colNames && 'auto', gridAutoRows: `${cell}px` }}>
         {colNames && (
           <>
             {rowNames && <span />}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { maxAbsFinite } from '../../components/colors'
 import { NumberStrip } from '../../components/NumberStrip'
 import { nearestWords } from '../../engine'
-import { Word } from '../parts/Word'
+import { Word } from '../../components/Word'
 import { FIRST_THE, LAST_THE, rowAt } from '../run'
 import type { SceneProps } from '../scene'
 
@@ -29,7 +29,7 @@ export function NumbersScene({ run, onDone }: SceneProps) {
                 <NumberStrip values={rowAt(story, 'embed.tok', i)} maxAbs={maxAbs} label={`The numbers for ${t}`} />
               </div>
             ) : (
-              <span className="j-waiting" />
+              <span className="slot" />
             )}
           </div>
         )
@@ -56,19 +56,19 @@ export function SimilarScene({ run, onDone }: SceneProps) {
   return (
     <div className="j-compare">
       <div className="j-compare-row">
-        <span className="j-plain">{PROBE}</span>
+        <span className="plain-word">{PROBE}</span>
         <div className="unroll">
           <NumberStrip values={numbers(PROBE)} maxAbs={maxAbs} label={`The numbers for ${PROBE}`} />
         </div>
       </div>
       <div className="j-compare-row">
-        <span className="j-plain">{pick ?? '?'}</span>
+        <span className="plain-word">{pick ?? '?'}</span>
         {pick ? (
           <div className="unroll" key={pick}>
             <NumberStrip values={numbers(pick)} maxAbs={maxAbs} label={`The numbers for ${pick}`} />
           </div>
         ) : (
-          <span className="j-waiting" />
+          <span className="slot" />
         )}
       </div>
       <div className="j-meter" role="status">
@@ -79,12 +79,12 @@ export function SimilarScene({ run, onDone }: SceneProps) {
         <span>alike</span>
         <b>{pick ? score(pick).toFixed(2).replace('-', '−') : ''}</b>
       </div>
-      <div className="j-choices">
+      <div className="choices">
         {PROBE_OPTIONS.map((w) => (
           <button
             key={w}
             type="button"
-            className="j-choice"
+            className="choice"
             aria-pressed={w === pick}
             onClick={() => {
               setPick(w)
@@ -108,7 +108,7 @@ export function OrderScene({ run, onDone }: SceneProps) {
   const names = [`the word “${story.tokens[at]}”`, `being word ${at}`, 'what the model reads']
   return (
     <>
-      <div className="j-words">
+      <div className="words">
         {story.tokens.slice(1).map((t, n) => {
           const i = n + 1
           const isThe = i === FIRST_THE || i === LAST_THE

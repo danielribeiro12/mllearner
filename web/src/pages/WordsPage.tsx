@@ -26,7 +26,7 @@ export function WordsPage() {
     <Page
       id="words"
       title="Words become numbers"
-      lead={`A computer can’t read, so the model swaps every word for a list of ${width} numbers. It learned these lists from its training text, and words used in similar ways tend to end up with similar lists.`}
+      lead={`The model swaps every word for a list of ${width} numbers it learned from examples. Words used in similar ways tend to get similar lists.`}
       tryThis={['bed', 'sat', 'cheese', 'sleepy'].map((w) => ({ label: `Look up “${w}”`, run: () => explore(trace.vocab.indexOf(w)) }))}
       details={[
         {
@@ -51,18 +51,18 @@ export function WordsPage() {
         { term: 'Positional embedding', meaning: 'A second list, added to the first, that says where in the sentence the word is. Zoom in on “Word order” to see it.' },
       ]}
     >
-      <Panel title={`“${word}” as ${width} numbers`} hint="Each square is one number: red above zero, blue below, stronger color for bigger. Point at one to read it.">
-        <div className="word-row main">
-          <span className="word-name">{word}</span>
+      <Panel title={`“${word}” as ${width} numbers`} hint="Red is above zero and blue is below. Point at a square to read its number.">
+        <div className="word-line main unroll" key={id}>
+          <span className="plain-word">{word}</span>
           <NumberStrip values={rowOf(table.data, width, id)} maxAbs={maxAbs} label={`The ${width} numbers for ${word}`} />
         </div>
         <h3>The words most like it</h3>
-        <p className="panel-hint">Compare the colors with the row above. Click a word to look it up.</p>
-        <ul className="word-rows">
+        <p className="hint">Compare the colors with the row above. Click a word to look it up.</p>
+        <ul className="word-lines" key={id}>
           {near.map((n) => (
-            <li key={n.id}>
-              <button type="button" className="word-row" onClick={() => explore(n.id)}>
-                <span className="word-name">{trace.vocab[n.id]}</span>
+            <li key={n.id} className="unroll">
+              <button type="button" className="word-line" onClick={() => explore(n.id)}>
+                <span className="plain-word">{trace.vocab[n.id]}</span>
                 <NumberStrip values={rowOf(table.data, width, n.id)} maxAbs={maxAbs} label={`The numbers for ${trace.vocab[n.id]}`} />
                 <span className="likeness">
                   <span className="gb-track">
