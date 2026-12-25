@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blockPath, movedTo, PAGES, resolve } from './routes'
+import { blockPath, depthOf, movedTo, PAGES, resolve } from './routes'
 
 describe('routes', () => {
   it('resolves every page, with or without a trailing slash', () => {
@@ -37,4 +37,11 @@ describe('routes', () => {
   it('leaves current pages alone', () => {
     for (const p of PAGES) expect(movedTo(p.path)).toBeNull()
   })
+})
+
+it('orders the site from the introduction, through the journey, to the last page', () => {
+  const depths = ['/', '/journey/finish-the-sentence', ...PAGES.map((p) => p.path)].map(depthOf)
+  expect([...depths].sort((a, b) => a - b)).toEqual(depths)
+  expect(new Set(depths).size).toBe(depths.length)
+  expect(depthOf('/attention/2')).toBe(depthOf('/attention'))
 })

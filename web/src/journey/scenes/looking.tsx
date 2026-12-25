@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { formatPct, topK } from '../../components/display'
-import { ArcRow } from '../parts/ArcRow'
+import { ArcRow } from '../../components/ArcRow'
 import { LAST_THE, rowAt } from '../run'
 import type { SceneProps } from '../scene'
 

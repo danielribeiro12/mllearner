@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { encode, forward, parseWeights, sampleNext, seededRandom, type WeightsFile } from './index'
+import { encode, forward, parseWeights, sampleNext, seededRandom, writeSentence, type WeightsFile } from './index'
 
 const modelDir = fileURLToPath(new URL('../../public/model/', import.meta.url))
 const weights = parseWeights(JSON.parse(readFileSync(`${modelDir}weights.json`, 'utf8')) as WeightsFile)
@@ -59,6 +59,20 @@ describe('seededRandom', () => {
       expect(x).toBe(b())
       expect(x).toBeGreaterThanOrEqual(0)
       expect(x).toBeLessThan(1)
+    }
+  })
+})
+
+describe('writeSentence', () => {
+  it('writes known words, stops at a full stop or the limit, and repeats itself for the same seed', () => {
+    for (let seed = 0; seed < 25; seed++) {
+      const words = writeSentence(weights, 'the', 7, seed).split(' ')
+      expect(words[0]).toBe('the')
+      expect(words.length).toBeLessThanOrEqual(7)
+      expect(words.slice(0, -1)).not.toContain('.')
+      if (words.length < 7) expect(words.at(-1)).toBe('.')
+      for (const w of words) expect(weights.vocab).toContain(w)
+      expect(writeSentence(weights, 'the', 7, seed)).toBe(words.join(' '))
     }
   })
 })

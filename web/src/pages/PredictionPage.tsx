@@ -1,20 +1,22 @@
 import { useCallback, useState } from 'react'
-import { formatPct, topK, wordLabel } from '../components/display'
+import { topK, wordLabel } from '../components/display'
 import { GuessBars } from '../components/GuessBars'
 import { topOf } from '../components/guesses'
+import { Road } from '../components/Road'
 import { Stepper } from '../components/Stepper'
+import { Word } from '../components/Word'
 import { ScoreDetail, SoftmaxDetail } from '../details/prediction'
 import { useViewStore } from '../store/viewStore'
 import { useExperiment } from './experiment'
 import { guessStops } from './guessStops'
-import { Page, Panel } from './Page'
+import { Page } from './Page'
 
 /** How the guess builds up: what the model would say if it stopped after each part. */
 export function PredictionPage() {
   const { trace, selected } = useExperiment()
   const { setText, toggleKnockout } = useViewStore()
   const stops = guessStops(trace, selected)
-  // Guesses stay hidden until their step is reached, and start over with a new sentence or word.
+  // The walk starts over with a new sentence or word. The answer is only marked once the end has been seen.
   const run = `${trace.ids.join(',')}:${selected}`
   const [at, setAt] = useState({ run, step: 0, seen: 0 })
   const { step, seen } = at.run === run ? at : { step: 0, seen: 0 }
@@ -25,7 +27,7 @@ export function PredictionPage() {
 
   const stop = stops[step]
   const answer = trace.vocab[topK(stops.at(-1)!.lens, 1)[0]]
-  const guesses = topOf(stop.lens, trace.vocab)
+  const guesses = topOf(stop.lens, trace.vocab, 4)
   const before = wordLabel(trace.tokens[selected])
 
   return (
@@ -61,29 +63,16 @@ export function PredictionPage() {
         { term: 'Logit lens', meaning: 'The trick used on this page: reading out a guess before the model has finished.' },
       ]}
     >
-      <Panel title={`What comes after “${before}”?`} hint="Press play, or step through at your own pace.">
-        <div className="split even">
-          <ol className="steps">
-            {stops.map((s, i) => {
-              const [g] = topOf(s.lens, trace.vocab, 1)
-              return (
-                <li key={s.point}>
-                  <button type="button" aria-current={i === step ? 'step' : undefined} onClick={() => onStep(i)}>
-                    <span className="step-n">{i + 1}</span>
-                    <span className="step-name">{s.title}</span>
-                    <span className="step-guess">{i <= seen ? `${wordLabel(g.word)} ${formatPct(g.p)}` : '?'}</span>
-                  </button>
-                </li>
-              )
-            })}
-          </ol>
-          <div>
-            <h3>{step === 0 ? 'Before any thinking' : `After ${stop.title.toLowerCase()}`}</h3>
-            <GuessBars guesses={guesses} highlight={seen === stops.length - 1 ? answer : guesses[0].word} />
-          </div>
-        </div>
-        <Stepper count={stops.length} step={step} onStep={onStep} />
-      </Panel>
+      <Road at={step} onGo={onStep}>
+        <Word token={trace.tokens[selected]} position={selected} state="lit" travels={false} />
+      </Road>
+      <section className="card">
+        <h2>
+          {step === 0 ? `What comes after “${before}”, before any thinking` : `What comes after “${before}”, after ${stop.title.toLowerCase()}`}
+        </h2>
+        <GuessBars guesses={guesses} highlight={seen === stops.length - 1 ? answer : guesses[0].word} />
+      </section>
+      <Stepper count={stops.length} step={step} onStep={onStep} />
     </Page>
   )
 }

@@ -7,7 +7,7 @@ import { encode, forward } from '../../engine'
 import { partName, PARTS } from '../../pages/puzzle'
 import { PAGES } from '../../pages/routes'
 import { useProgress } from '../../store/progress'
-import { useZoomTo } from '../../zoom/useZoomTo'
+import { useGoTo } from '../../app/useGoTo'
 import { STORY } from '../run'
 import type { SceneProps } from '../scene'
 
@@ -32,7 +32,7 @@ export function PuzzleScene({ run, onDone }: SceneProps) {
     if (!survives(unit)) onDone()
   }
   return (
-    <div className="j-side">
+    <div className="side">
       <div className="part-grid">
         {PARTS.map((p) => (
           <button key={p.unit} type="button" role="switch" aria-checked={off !== p.unit} className="part-card" onClick={() => flip(p.unit)}>
@@ -49,7 +49,7 @@ export function PuzzleScene({ run, onDone }: SceneProps) {
           </button>
         ))}
       </div>
-      <div className="j-card">
+      <div className="card">
         <h2>{STORY} …</h2>
         <GuessBars guesses={topGuesses(trace)} highlight={answer} />
         <p className="panel-note" role="status">
@@ -69,7 +69,7 @@ const CONFETTI = 44
 /** The lock opens and the rest of the site appears. */
 export function UnlockScene({ onDone }: SceneProps) {
   const unlock = useProgress((s) => s.unlock)
-  const zoomTo = useZoomTo()
+  const goTo = useGoTo()
   useEffect(() => {
     unlock()
     onDone()
@@ -94,7 +94,7 @@ export function UnlockScene({ onDone }: SceneProps) {
       <ul className="j-doors">
         {PAGES.map((p, i) => (
           <li key={p.id} style={{ '--i': i } as CSSProperties}>
-            <button type="button" onClick={() => zoomTo(p.path)}>
+            <button type="button" onClick={(e) => goTo(p.path, e.currentTarget)}>
               <b>{p.tab}</b>
               <span>{p.blurb}</span>
             </button>

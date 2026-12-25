@@ -8,9 +8,9 @@ import { NumberStrip } from '../../components/NumberStrip'
 import { useIsNarrow } from '../../components/useIsNarrow'
 import { usePrefersReducedMotion } from '../../components/usePrefersReducedMotion'
 import { blend, dotProduct } from '../../engine'
-import { ArcRow } from '../parts/ArcRow'
+import { ArcRow } from '../../components/ArcRow'
 import { NumberCells } from '../parts/NumberCells'
-import { Word } from '../parts/Word'
+import { Word } from '../../components/Word'
 import { ATE, LAST_THE, rowAt } from '../run'
 import type { SceneProps } from '../scene'
 
@@ -104,23 +104,23 @@ export function MatchScene({ run, onDone }: SceneProps) {
 
   return (
     <>
-      <div className="j-words small">
-        <span className="j-aside">Whose key?</span>
+      <div className="words small">
+        <span className="aside">Whose key?</span>
         {story.tokens.map((t, i) => (
           <Word key={i} token={t} position={i} state={i === key ? 'lit' : undefined} onClick={() => choose(i)} label={`Key of ${wordLabel(t)}, word ${i}`} />
         ))}
       </div>
-      <div className="j-card j-match">
+      <div className="card j-match">
         <NumberCells label={<>query of the last {word(LAST_THE)}</>} values={terms.map((t) => t.a)} active={running ? step : undefined} />
         <span className="mm-op">×</span>
         <NumberCells label={<>key of {word(key)}</>} values={terms.map((t) => t.b)} active={running ? step : undefined} />
         <span className="mm-op">=</span>
         <NumberCells label="multiplied" values={terms.map((t) => t.product)} shown={step} />
-        <p className="j-total" role="status">
+        <p className="readout" role="status">
           {finished ? 'Score' : 'Added up so far'} <b className={finished ? 'pop' : undefined}>{formatNum(finished ? sum : step === 0 ? 0 : terms[step - 1].total)}</b>
         </p>
       </div>
-      <div className="j-row">
+      <div className="row">
         <button type="button" className="btn primary" onClick={start} disabled={running} aria-busy={running}>
           {finished ? 'Play it again' : 'Multiply and add up'}
         </button>
@@ -160,7 +160,7 @@ export function GridScene({ run, onDone }: SceneProps) {
         <NumberGrid label="Scores" data={s.data} rows={T} cols={T} rowNames={story.tokens} colNames={story.tokens} tokens="both" cell={narrow ? 24 : cell} revealed={filled} picked={filled ? pick : undefined} onPick={filled ? (row, col) => setPick({ row, col }) : undefined} />
       </div>
       {filled ? (
-        <p className="j-total" role="status">
+        <p className="readout" role="status">
           query of “{wordLabel(story.tokens[pick.row])}” × key of “{wordLabel(story.tokens[pick.col])}” = <b>{formatNum(s.data[pick.row * T + pick.col])}</b>
         </p>
       ) : (
@@ -188,7 +188,7 @@ export function MaskScene({ run, onDone }: SceneProps) {
   return (
     <>
       <div className={covered ? 'j-table covered' : 'j-table'} style={{ '--cols': T } as CSSProperties}>
-        <span className="j-aside">looks at →</span>
+        <span className="aside">looks at →</span>
         {story.tokens.map((t, c) => (
           <Word key={c} token={t} position={c} />
         ))}
@@ -279,7 +279,7 @@ export function BlendScene({ run, onDone }: SceneProps) {
         ))}
         <div className={phase === 2 ? 'j-blend-row result unroll' : 'j-blend-row result waiting'}>
           <span className="j-blend-name">picked up by the last “the”</span>
-          {phase === 2 ? <NumberStrip values={out} maxAbs={maxAbs} label="What the last word picked up" /> : <span className="j-waiting" />}
+          {phase === 2 ? <NumberStrip values={out} maxAbs={maxAbs} label="What the last word picked up" /> : <span className="slot" />}
         </div>
       </div>
       <button type="button" className="btn primary" onClick={next} disabled={phase === 2}>
@@ -302,7 +302,7 @@ export function AddScene({ run, onDone }: SceneProps) {
   const lens = (point: string) => topOf(rowOf(story.get(`lens.${point}.probs`).data, story.vocab.length, LAST_THE), story.vocab, 4)
   const [before, after] = [lens('embed'), lens('block.0.attn')]
   return (
-    <div className="j-side">
+    <div className="side">
       <div>
         <div className="j-sum">
           {rows.map((r, i) => (
@@ -314,7 +314,7 @@ export function AddScene({ run, onDone }: SceneProps) {
                   <NumberStrip values={rowAt(story, r.id, LAST_THE)} maxAbs={maxAbs} label={r.name} />
                 </div>
               ) : (
-                <span className="j-waiting" />
+                <span className="slot" />
               )}
             </div>
           ))}
@@ -335,7 +335,7 @@ export function AddScene({ run, onDone }: SceneProps) {
           {added ? 'Added' : 'Add it to the word'}
         </button>
       </div>
-      <div className="j-card">
+      <div className="card">
         <h2>The model’s guess {added ? 'now' : 'without any clues'}</h2>
         <GuessBars guesses={added ? after : before} />
       </div>

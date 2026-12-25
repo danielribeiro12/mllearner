@@ -16,14 +16,14 @@ export function Checkpoint({ id }: { id: string }) {
   const answer = c.answer(ctx)
 
   return (
-    <section className="question" aria-label="Quick question">
+    <section className="card question" aria-label="Quick question">
       <h2>Quick question</h2>
       <p>{c.question(ctx)}</p>
       <div className="question-options">
         {c.options(ctx).map((o) => {
           const state = !picked ? '' : o.id === answer ? ' right' : o.id === picked ? ' wrong' : ''
           return (
-            <button key={o.id} type="button" className={`btn${state}`} onClick={() => setGuess({ option: o.id, sentence })} disabled={!!picked} aria-pressed={o.id === picked}>
+            <button key={o.id} type="button" className={`btn small${state}`} onClick={() => setGuess({ option: o.id, sentence })} disabled={!!picked} aria-pressed={o.id === picked}>
               {o.label}
               {state === ' right' && ' ✓'}
               {state === ' wrong' && ' ✗'}

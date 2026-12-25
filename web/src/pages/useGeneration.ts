@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { morph } from '../app/morph'
 import { sampleNext, seededRandom, type Sample, type SampleSettings, type Trace } from '../engine'
 
 export interface Pick {
@@ -48,10 +49,15 @@ export function useGeneration({ trace, settings, text, setText, maxTokens, reduc
     setPending(sample)
     appendTimer.current = window.setTimeout(
       () => {
-        setHistory([...picks, { word, prob: sample.probs[sample.chosen], u: sample.u, before: text, after }])
-        setText(after)
-        setPending(null)
-        if (word === STOP) setAuto(false)
+        morph(
+          () => {
+            setHistory([...picks, { word, prob: sample.probs[sample.chosen], u: sample.u, before: text, after }])
+            setText(after)
+            setPending(null)
+            if (word === STOP) setAuto(false)
+          },
+          { wordsOnly: true },
+        )
       },
       reduced ? 200 : 900,
     )
@@ -68,9 +74,14 @@ export function useGeneration({ trace, settings, text, setText, maxTokens, reduc
   const undo = () => {
     const last = picks.at(-1)
     if (!last || pending) return
-    setAuto(false)
-    setHistory(picks.slice(0, -1))
-    setText(last.before)
+    morph(
+      () => {
+        setAuto(false)
+        setHistory(picks.slice(0, -1))
+        setText(last.before)
+      },
+      { wordsOnly: true },
+    )
   }
 
   return { picks, pending, full, canPick, pick, undo, auto: auto && !full, setAuto }

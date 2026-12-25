@@ -5,7 +5,7 @@ import { NeuronDots } from '../../components/NeuronDots'
 import { usePrefersReducedMotion } from '../../components/usePrefersReducedMotion'
 import { neuronResponses } from '../../engine'
 import { favouritesOf, themeOf } from '../../pages/neuronThemes'
-import { Word } from '../parts/Word'
+import { Word } from '../../components/Word'
 import { ATE, LAST_THE, rowAt } from '../run'
 import type { SceneProps } from '../scene'
 
@@ -25,12 +25,12 @@ export function WakeScene({ run, onDone }: SceneProps) {
   }
   return (
     <>
-      <div className="j-words">
+      <div className="words">
         {story.tokens.slice(1).map((t, n) => (
           <Word key={n} token={t} position={n + 1} state={n + 1 === at ? 'lit' : undefined} onClick={() => pick(n + 1)} />
         ))}
       </div>
-      <div className="j-field">
+      <div className="field">
         <NeuronDots values={rowAt(story, `${LAYER}.gelu`, at)} />
       </div>
     </>
@@ -56,16 +56,16 @@ export function LikesScene({ run, onDone }: SceneProps) {
     )
   }
   return (
-    <div className="j-side">
+    <div className="side">
       <div>
-        <div className="j-words">
+        <div className="words">
           <Word token={story.tokens[ATE]} position={ATE} state="lit" />
         </div>
         <NeuronDots values={rowAt(story, `${LAYER}.gelu`, ATE)} picked={neuron ?? undefined} onPick={pick} />
       </div>
-      <div className="j-card">
+      <div className="card">
         {neuron === null ? (
-          <p className="j-empty">Its favorite words will show up here.</p>
+          <p className="empty-note">Its favorite words will show up here.</p>
         ) : (
           <>
             <h2>Neuron {neuron + 1} fires hardest for</h2>
@@ -173,7 +173,7 @@ export function InsideScene({ run, onDone }: SceneProps) {
           {landed ? formatNum(outputs[neuron]) : ''}
         </text>
       </svg>
-      <p className="j-total" role="status">
+      <p className="readout" role="status">
         {landed ? (fires ? <>Added up, that is above zero, so it <b>fires</b>.</> : <>Added up, that is below zero, so it stays <b>quiet</b>.</>) : 'Red lines push up, blue lines push down.'}
       </p>
       <button type="button" className="btn primary" onClick={send} disabled={phase === 'sending'} aria-busy={phase === 'sending'}>

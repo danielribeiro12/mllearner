@@ -1,0 +1,780 @@
+/* The open pages. The frame, words, cards and arrows are shared (styles/base.css). */
+
+.site {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  width: 100%;
+  max-width: 1080px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 8px 24px 56px;
+}
+.page p {
+  margin: 0;
+}
+.page .lead {
+  text-wrap: balance;
+}
+.page.lost {
+  justify-content: center;
+}
+
+/* The pages in the bar. The dark pill glides from tab to tab. */
+.tabs {
+  position: relative;
+  display: flex;
+  flex: 1;
+  justify-content: safe center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs a {
+  position: relative;
+  isolation: isolate;
+  padding: 7px 15px;
+  font-size: 15px;
+  color: var(--ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 10px;
+  transition: color 0.2s, background 0.2s;
+}
+.tabs a:hover {
+  color: var(--ink);
+  background: rgba(24, 24, 27, 0.05);
+}
+.tabs a[aria-current] {
+  color: #fff;
+  background: none;
+}
+.tab-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  border-radius: 10px;
+  view-transition-name: tab-pill;
+}
+/* Glides along on top of the pill, so the pill never hides it. */
+[aria-current] > .tab-label {
+  display: inline-block;
+  view-transition-name: tab-label;
+}
+
+/* The learner's sentence */
+.sentence {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+}
+.sentence-tools {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.sentence-tools .btn,
+.site .bar .btn {
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 10px;
+}
+.sentence-tools .btn:disabled {
+  opacity: 0.5;
+}
+.site select.btn.small {
+  width: 110px;
+}
+.sentence-note {
+  flex-basis: 100%;
+  font-size: 15px;
+  text-align: center;
+  color: var(--ink-2);
+}
+.picker {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  z-index: 20;
+  width: min(580px, calc(100vw - 32px));
+  box-sizing: border-box;
+  max-height: min(500px, 62vh);
+  margin-left: calc(min(580px, 100vw - 32px) / -2);
+  scroll-margin: 80px 0 16px;
+  padding: 18px 20px 20px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(24, 24, 27, 0.2);
+  animation: rise 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.picker form {
+  display: flex;
+  gap: 8px;
+}
+.picker input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  font: 16px var(--font-mono);
+  border: 1.5px solid var(--line-2);
+  border-radius: 10px;
+}
+.wp-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.wp-label {
+  flex-basis: 100%;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.wp-group button {
+  padding: 5px 11px;
+  font: 500 15px var(--font-mono);
+  background: var(--surface);
+  border: 1.5px solid var(--line-2);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.wp-group button:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+.wp-group button[aria-pressed='true'] {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.wp-note {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* Open, it comes before everything else on the page. */
+.sentence:has(.picker) {
+  z-index: 12;
+}
+
+/* What is switched off */
+.off-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  max-width: 860px;
+  padding: 13px 18px;
+  font-size: 16px;
+  background: rgba(255, 247, 237, 0.9);
+  border: 1px solid #fdba74;
+  border-radius: 16px;
+  animation: rise 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* Cards */
+.page .card {
+  max-width: none;
+}
+.card.wide {
+  padding: 24px 28px 26px;
+}
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.page .card h2 {
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+.card-head h2 {
+  margin: 0;
+}
+.hint {
+  max-width: 74ch;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.hint.centered,
+.stage > .hint {
+  text-align: center;
+}
+.card.wide .hint {
+  margin: 4px 0 16px;
+}
+.card.wide h3 {
+  margin: 26px 0 0;
+  font-size: 17px;
+}
+.page .stage {
+  gap: 24px;
+}
+.page .stage > .card:not(.wide) {
+  max-width: 540px;
+}
+.page .side {
+  gap: 48px;
+}
+.page .side > .card {
+  max-width: 480px;
+}
+.page .side > .card .zoom-btn {
+  margin-top: 16px;
+}
+
+/* Every page ends the same way: things to try, ways in, a question, and the proper names. */
+.extras {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+  margin-top: 14px;
+}
+.extras .card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px 16px;
+}
+.extra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 9px 8px;
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.extra:hover {
+  background: var(--surface-2);
+}
+.extra svg {
+  flex: none;
+  color: var(--ink-3);
+}
+.extra::after {
+  content: '→';
+  margin-left: auto;
+  color: var(--ink-3);
+  transition: transform 0.2s, color 0.2s;
+}
+.extra:hover::after {
+  color: var(--ink);
+  transform: translateX(4px);
+}
+.question > p {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.question-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+.question .btn {
+  white-space: normal;
+  text-align: left;
+  border-radius: 10px;
+}
+.question .btn.right {
+  font-weight: 600;
+  color: #166534;
+  background: #f0fdf4;
+  border-color: #16a34a;
+  animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.question .btn.wrong {
+  color: #991b1b;
+  background: #fef2f2;
+  border-color: #dc2626;
+}
+.question .question-answer {
+  margin-top: 14px;
+  animation: rise 0.4s ease-out;
+}
+.terms {
+  width: 100%;
+}
+.terms summary {
+  width: fit-content;
+  margin: 0 auto;
+  padding: 6px 12px;
+  font-size: 16px;
+  color: var(--ink-2);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.terms summary:hover {
+  color: var(--ink);
+}
+.terms dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+  margin: 14px 0 0;
+  padding: 0 20px;
+  font-size: 15px;
+  line-height: 1.5;
+  animation: rise 0.4s ease-out;
+}
+.terms dt {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.terms dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+/* The guess, always in view */
+.guess span {
+  color: var(--ink-2);
+}
+.guess b {
+  margin: 0 4px 0 8px;
+  padding: 3px 11px;
+  font: 600 17px var(--font-mono);
+  color: #fff;
+  background: var(--accent);
+  border-radius: 9px;
+}
+.foot:not(.done) .guess {
+  font-weight: 400;
+}
+
+.stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.stepper .btn {
+  border-radius: 10px;
+}
+.stepper .primary {
+  min-width: 124px;
+}
+.stepper-count {
+  flex-basis: 100%;
+  font-size: 15px;
+  text-align: center;
+  color: var(--ink-3);
+}
+
+/* Overview: the map */
+.map {
+  display: flex;
+  align-items: center;
+  width: min(1080px, calc(100vw - 48px));
+}
+.map-block {
+  position: relative;
+  display: flex;
+  flex: 1.95 1 0;
+  align-items: center;
+  min-width: 0;
+  padding: 40px 13px 14px;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.map-block-name {
+  position: absolute;
+  top: 11px;
+  left: 0;
+  right: 0;
+  font-size: 14px;
+  text-align: center;
+  color: var(--ink-3);
+}
+.map-card {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 8px 26px rgba(24, 24, 27, 0.06);
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.map > .map-card:first-child {
+  flex: none;
+}
+.map > .map-card:last-child {
+  flex-grow: 1.32;
+}
+.map-card:hover {
+  border-color: var(--ink);
+  transform: translateY(-4px);
+}
+.map-card.lit {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), 0 14px 40px rgba(194, 65, 12, 0.18);
+}
+.map-card.off {
+  background: rgba(245, 245, 244, 0.9);
+  border-style: dashed;
+}
+.map-card.off > :not(.map-card-head) {
+  opacity: 0.3;
+}
+.map-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.map-card-head a {
+  font-size: 15px;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+}
+/* The whole card opens the page; the switch sits on top of that. */
+.map-card-head a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.map-card .part-switch {
+  position: relative;
+  z-index: 1;
+}
+.map-words {
+  display: grid;
+  gap: 6px;
+  width: 104px;
+}
+.map-words > span {
+  display: grid;
+  grid-template-columns: 7px 1fr;
+  align-items: center;
+  gap: 7px;
+}
+.map-words > span::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: var(--token-color);
+  border-radius: 50%;
+}
+.map-words .number-strip {
+  gap: 1px;
+}
+.map-words .number-strip span {
+  height: 11px;
+  border-radius: 1.5px;
+  box-shadow: none;
+}
+.map-card .guess-bars {
+  gap: 8px;
+}
+.map-card .guess-bars li {
+  grid-template-columns: 54px minmax(0, 1fr) 34px;
+  gap: 7px;
+  font-size: 14px;
+}
+.map-arrow {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 12px;
+}
+.map-arrow::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 4px;
+  width: 16px;
+  height: 2px;
+  background: var(--line-2);
+  border-radius: 1px;
+}
+.map-arrow.busy::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: hop 0.9s cubic-bezier(0.4, 0, 0.3, 1) backwards;
+  transform: translateX(14px);
+  opacity: 0;
+}
+@keyframes hop {
+  from {
+    opacity: 1;
+    transform: translateX(-12px);
+  }
+  80% {
+    opacity: 1;
+  }
+}
+.mini-arcs {
+  display: block;
+  width: 100%;
+}
+.mini-arcs path {
+  fill: none;
+  transition: stroke-width 0.4s, opacity 0.4s;
+}
+.page .readout {
+  max-width: 70ch;
+  animation: rise 0.4s ease-out;
+}
+
+/* Words */
+.word-lines {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.word-line {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 210px;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 12px;
+}
+.word-line.main {
+  grid-template-columns: 92px minmax(0, 1fr);
+}
+.word-line.main .number-strip span {
+  height: 46px;
+  border-radius: 8px;
+}
+button.word-line {
+  cursor: pointer;
+  transition: background 0.2s;
+}
+button.word-line:hover {
+  background: var(--surface-2);
+}
+.word-lines li:nth-child(n) .number-strip span {
+  animation-delay: calc(var(--row, 0) * 90ms + var(--i) * 22ms);
+}
+.word-lines li:nth-child(2) {
+  --row: 1;
+}
+.word-lines li:nth-child(3) {
+  --row: 2;
+}
+.word-lines li:nth-child(4) {
+  --row: 3;
+}
+.word-lines li:nth-child(5) {
+  --row: 4;
+}
+.likeness {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+/* Attention: a card per head */
+.heads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+  max-width: 760px;
+}
+.head-card {
+  padding: 18px 22px;
+  transition: opacity 0.3s;
+}
+.head-card p {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.head-card b {
+  color: var(--ink);
+}
+.head-card.off {
+  background: rgba(245, 245, 244, 0.8);
+  border-style: dashed;
+}
+
+/* Write */
+.writer {
+  align-self: center;
+}
+.risk {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 460px;
+  font-size: 15px;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.risk input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--ink);
+}
+.writer .hint {
+  /* The longest message, so the buttons don't jump. */
+  min-height: 4.5em;
+  text-align: center;
+}
+
+/* The map runs top to bottom when there's no room for it in a row. */
+@media (max-width: 1080px) {
+  .map {
+    flex-direction: column;
+    width: min(620px, 100%);
+  }
+  .map-block {
+    flex: none;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .map > .map-card,
+  .map > .map-card:first-child {
+    flex: none;
+    width: 100%;
+  }
+  .map > .map-arrow {
+    margin: 8px 0;
+    transform: rotate(90deg);
+  }
+  .map-words {
+    width: 230px;
+    margin: 0 auto;
+  }
+  .mini-arcs {
+    max-width: 230px;
+    margin: 0 auto;
+  }
+}
+@media (max-width: 960px) {
+  .extras,
+  .terms dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bar.fixed {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+  .bar.fixed .brand {
+    margin-right: auto;
+  }
+  .tabs {
+    order: 1;
+    flex: 1 0 100%;
+  }
+}
+@media (max-width: 760px) {
+  .page {
+    gap: 24px;
+    padding: 14px 16px 40px;
+  }
+  .page .side {
+    gap: 22px;
+  }
+  .card.wide {
+    padding: 18px 16px;
+  }
+  .site .btn.small,
+  .wp-group button {
+    min-height: 40px;
+  }
+  .word-line {
+    grid-template-columns: 64px minmax(0, 1fr) 40px;
+    gap: 10px;
+    padding: 8px 0;
+  }
+  .word-line.main {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .word-line .number-strip {
+    gap: 1px;
+  }
+  .likeness {
+    display: block;
+  }
+  .likeness .gb-track {
+    display: none;
+  }
+  .heads {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  /* The foot is two buttons with the guess above, like in the journey. */
+  .foot > span:first-child {
+    display: none;
+  }
+  .writer .hint {
+    min-height: 0;
+  }
+}
+@media (max-width: 480px) {
+  .map-block {
+    flex-direction: column;
+  }
+  .map-block .map-card {
+    flex: none;
+    width: 100%;
+  }
+  .map-block .map-arrow {
+    margin: 8px 0;
+    transform: rotate(90deg);
+  }
+}

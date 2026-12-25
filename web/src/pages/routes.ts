@@ -8,15 +8,17 @@ export interface PageInfo {
   path: string
   /** What it's for, in a few words. */
   blurb: string
+  /** The hue of the light behind it: the same as its chapter in the journey. */
+  hue: number
 }
 
 export const PAGES: readonly PageInfo[] = [
-  { id: 'overview', tab: 'Overview', path: '/overview', blurb: 'The whole model on one page' },
-  { id: 'words', tab: 'Words', path: '/words', blurb: 'Look up any word’s numbers' },
-  { id: 'attention', tab: 'Attention', path: '/attention', blurb: 'Arrows for your own sentence' },
-  { id: 'neurons', tab: 'Neurons', path: '/neurons', blurb: 'See what each one reacts to' },
-  { id: 'prediction', tab: 'Prediction', path: '/prediction', blurb: 'Watch a guess take shape' },
-  { id: 'write', tab: 'Write', path: '/write', blurb: 'Let the model write with you' },
+  { id: 'overview', tab: 'Overview', path: '/overview', blurb: 'The whole model on one page', hue: 85 },
+  { id: 'words', tab: 'Words', path: '/words', blurb: 'Look up any word’s numbers', hue: -60 },
+  { id: 'attention', tab: 'Attention', path: '/attention', blurb: 'Arrows for your own sentence', hue: -160 },
+  { id: 'neurons', tab: 'Neurons', path: '/neurons', blurb: 'See what each one reacts to', hue: 35 },
+  { id: 'prediction', tab: 'Prediction', path: '/prediction', blurb: 'Watch a guess take shape', hue: 150 },
+  { id: 'write', tab: 'Write', path: '/write', blurb: 'Let the model write with you', hue: 110 },
 ]
 
 export const pageOf = (id: PageId): PageInfo => PAGES.find((p) => p.id === id)!
@@ -49,4 +51,11 @@ export function movedTo(pathname: string): string | null {
   if (/^\/challenge(\/|$)/.test(pathname)) return '/journey'
   if (/^\/generate(\/|$)/.test(pathname)) return '/write'
   return null
+}
+
+/** How far into the site a screen lies: the introduction, then the journey, then the open pages in order. Going deeper zooms in. */
+export function depthOf(pathname: string): number {
+  if (pathname === '/') return 0
+  const at = resolve(pathname, Infinity)
+  return at ? 2 + PAGES.indexOf(at.page) : 1
 }

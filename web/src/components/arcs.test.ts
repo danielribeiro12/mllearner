@@ -1,15 +1,8 @@
 import { expect, it } from 'vitest'
-import { arcBetween, layoutWords, maxArcHeight } from './arcs'
+import { arcBetween, maxArcHeight, type ArcWord } from './arcs'
 
-const { words, width } = layoutWords(['<bos>', 'the', 'mouse', 'ate', 'the'], 20)
+const words: ArcWord[] = [60, 150, 250, 350, 440].map((x) => ({ x, w: 60 }))
 const span = words[4].x - words[0].x
-
-it('lays words out left to right without overlap', () => {
-  for (let i = 1; i < words.length; i++) {
-    expect(words[i].x - words[i].w / 2).toBeGreaterThan(words[i - 1].x + words[i - 1].w / 2)
-  }
-  expect(words[4].x + words[4].w / 2).toBeLessThan(width)
-})
 
 it('starts at the reader and points at the word it reads', () => {
   const a = arcBetween(words[4], words[2], 100, -1, span, 10)

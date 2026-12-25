@@ -2,11 +2,12 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { formatNum, formatPct } from '../../components/display'
 import { GuessBars } from '../../components/GuessBars'
 import { topOf } from '../../components/guesses'
+import { Road } from '../../components/Road'
 import { usePrefersReducedMotion } from '../../components/usePrefersReducedMotion'
 import { BOS, encode, forward, sampleNext, seededRandom, UNK } from '../../engine'
 import { guessStops } from '../../pages/guessStops'
-import { morph } from '../morph'
-import { Word } from '../parts/Word'
+import { morph } from '../../app/morph'
+import { Word } from '../../components/Word'
 import { LAST_THE, rowAt } from '../run'
 import type { SceneProps } from '../scene'
 
@@ -24,28 +25,10 @@ export function AgainScene({ run, onDone }: SceneProps) {
   }
   return (
     <>
-      <div className="j-road" style={{ '--at': at, '--stops': last } as CSSProperties}>
-        <span className="j-road-line" />
-        <span className="j-road-line walked" />
-        <span className="j-road-block" style={{ '--from': 1, '--to': 2 } as CSSProperties}>
-          Block 1
-        </span>
-        <span className="j-road-block" style={{ '--from': 3, '--to': 4 } as CSSProperties}>
-          Block 2
-        </span>
-        <ol>
-          {stops.map((s, i) => (
-            <li key={s.point} className={i <= at ? 'walked' : undefined} style={{ '--n': i } as CSSProperties}>
-              <span className="j-road-dot" />
-              {STOP_NAMES[i]}
-            </li>
-          ))}
-        </ol>
-        <span className="j-road-word">
-          <Word token={story.tokens[LAST_THE]} position={LAST_THE} state="lit" />
-        </span>
-      </div>
-      <div className="j-card">
+      <Road at={at}>
+        <Word token={story.tokens[LAST_THE]} position={LAST_THE} state="lit" />
+      </Road>
+      <div className="card">
         <h2>{at === 0 ? 'Its guess before any thinking' : `Its guess after ${STOP_NAMES[at].toLowerCase()} in block ${at < 3 ? 1 : 2}`}</h2>
         <GuessBars guesses={topOf(stops[at].lens, story.vocab, 4)} highlight="cheese" />
       </div>
@@ -76,7 +59,7 @@ export function CloudScene({ run, onDone }: SceneProps) {
         ))}
       </div>
       {matched ? (
-        <p className="j-total" role="status">
+        <p className="readout" role="status">
           “{pick}” scores {formatNum(scores[id])}, which becomes <b>{formatPct(probs[id])}</b>
         </p>
       ) : (
@@ -119,11 +102,14 @@ export function WriteScene({ run, onDone }: SceneProps) {
     setPicked(word)
     timer.current = window.setTimeout(
       () =>
-        morph(() => {
-          setPicked(null)
-          setText([...text, word])
-          if (word === '.' || text.length + 1 >= ENOUGH) onDone()
-        }),
+        morph(
+          () => {
+            setPicked(null)
+            setText([...text, word])
+            if (word === '.' || text.length + 1 >= ENOUGH) onDone()
+          },
+          { wordsOnly: true },
+        ),
       reduced ? 100 : PICK_MS,
     )
   }
@@ -132,17 +118,17 @@ export function WriteScene({ run, onDone }: SceneProps) {
   if (picked && !guesses.some((g) => g.word === picked)) guesses.splice(-1, 1, { word: picked, p: rowAt(trace, 'probs', trace.tokens.length - 1)[trace.vocab.indexOf(picked)] })
   return (
     <>
-      <div className="j-words written">
+      <div className="words written">
         {text.map((t, i) => (
           <Word key={i} token={t} position={i + 1} />
         ))}
-        {picked ? <span className="j-blank filled">{picked}</span> : !over && <span className="j-blank">?</span>}
+        {picked ? <span className="blank filled">{picked}</span> : !over && <span className="blank">?</span>}
       </div>
-      <div className="j-card">
+      <div className="card">
         <h2>{over ? 'The sentence is finished' : picked ? `It picks “${picked}”` : 'Its guesses for the next word'}</h2>
         <GuessBars guesses={guesses} highlight={picked ?? undefined} />
       </div>
-      <button type="button" className="btn primary" disabled={picked !== null} aria-busy={picked !== null} onClick={over ? () => morph(() => setText([FIRST])) : write}>
+      <button type="button" className="btn primary" disabled={picked !== null} aria-busy={picked !== null} onClick={over ? () => morph(() => setText([FIRST]), { wordsOnly: true }) : write}>
         {over ? 'Write another one' : 'Write the next word'}
       </button>
     </>

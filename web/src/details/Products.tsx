@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { divergingColor, maxAbsFinite } from '../components/colors'
 import { formatNum } from '../components/display'
 import type { DotProduct } from '../engine'
@@ -30,7 +31,7 @@ export function Products({ dot, a, b, bias }: ProductsProps) {
       </p>
       <ol>
         {dot.terms.map((t) => (
-          <li key={t.k}>
+          <li key={t.k} style={{ '--i': t.k } as CSSProperties}>
             {cell(t.a, ca, max('a'))}
             <span aria-label="times">×</span>
             {cell(t.b, cb, max('b'))}

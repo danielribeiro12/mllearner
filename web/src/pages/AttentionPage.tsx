@@ -1,27 +1,51 @@
 import { useState } from 'react'
-import { AttentionArcs } from '../components/AttentionArcs'
+import { ArcRow } from '../components/ArcRow'
+import { formatPct, rowOf, topK, wordLabel } from '../components/display'
 import { PartSwitch } from '../components/PartSwitch'
 import { BlendDetail, MakersDetail, ScoresDetail } from '../details/attention'
 import { useDetail } from '../details/useDetail'
 import { useViewStore } from '../store/viewStore'
 import { BlockPicker } from './BlockPicker'
 import { useExperiment } from './experiment'
-import { Page, Panel } from './Page'
+import { Page } from './Page'
 
-/** Who looks at whom, for one block. */
+/** Who looks at whom, for one block. The arrows are drawn on the sentence itself. */
 export function AttentionPage({ block }: { block: number }) {
   const { trace, weights, selected } = useExperiment()
   const { setSelectedToken, setText, knockouts, toggleKnockout } = useViewStore()
   const scope = `block.${block}.attn`
+  const heads = Array.from({ length: weights.config.n_head }, (_, h) => h)
   const { open } = useDetail()
   // The arrow being looked into: which head, and the word it points at.
   const [head, setHead] = useState(0)
   const [read, setRead] = useState<number | null>(null)
+  const word = `“${wordLabel(trace.tokens[selected])}”`
+
   return (
     <Page
       id="attention"
-      title="Attention: words look back"
-      lead="A word means little on its own. Attention lets each word look back at the words before it and pick up what it needs. That is how the last “the” finds out that something was eaten."
+      title="Words look back"
+      lead="Each arrow points from a word to one it looks at for clues. The thicker the arrow, the harder it looks."
+      sentence={
+        <>
+          <BlockPicker page="attention" block={block} count={weights.config.n_layer} />
+          <ArcRow
+            trace={trace}
+            scope={scope}
+            heads={heads}
+            reader={selected}
+            onPick={setSelectedToken}
+            preview
+            onPair={(h, k) => {
+              setHead(h)
+              setRead(k)
+              open('scores')
+            }}
+            off={knockouts}
+            names
+          />
+        </>
+      }
       tryThis={[
         { label: 'Use “the cat ate the”', run: () => setText('the cat ate the') },
         { label: 'Use “the mouse ate the”', run: () => setText('the mouse ate the') },
@@ -57,18 +81,31 @@ export function AttentionPage({ block }: { block: number }) {
         { term: 'Query, key and value', meaning: 'What a word is looking for, what each word offers to be found by, and what it hands over when found.' },
       ]}
     >
-      <Panel
-        title="Who looks at whom"
-        hint="Each arrow points from a word to one it looks at. Thicker means it looks harder. The model looks in two ways at once, called heads: one is drawn above the words, one below. Click a word to see its arrows, or a percentage to see how it was worked out."
-        aside={<BlockPicker page="attention" block={block} count={weights.config.n_layer} />}
-      >
-        <AttentionArcs trace={trace} scope={scope} selected={selected} onSelect={setSelectedToken} onPair={(h, k) => (setHead(h), setRead(k), open('scores'))} off={knockouts} />
-        <div className="switch-row">
-          {Array.from({ length: weights.config.n_head }, (_, h) => (
-            <PartSwitch key={h} unit={`${scope}.head.${h}`} label={`Head ${h + 1}`} />
-          ))}
-        </div>
-      </Panel>
+      <div className="heads">
+        {heads.map((h) => {
+          const row = rowOf(trace.get(`${scope}.head.${h}.weights`).data, trace.tokens.length, selected)
+          const [top] = topK(row, 1)
+          const isOff = knockouts.includes(scope) || knockouts.includes(`${scope}.head.${h}`)
+          return (
+            <section key={h} className={isOff ? 'card head-card off' : 'card head-card'}>
+              <div className="card-head">
+                <h2>Head {h + 1}</h2>
+                <PartSwitch unit={`${scope}.head.${h}`} />
+              </div>
+              <p>
+                {isOff ? (
+                  'Switched off, so what it finds is thrown away.'
+                ) : (
+                  <>
+                    {word} looks most at <b>{top === selected ? 'itself' : `“${wordLabel(trace.tokens[top])}”`}</b>, with {formatPct(row[top])} of its attention.
+                  </>
+                )}
+              </p>
+            </section>
+          )
+        })}
+      </div>
+      <p className="hint">The model looks in two ways at once, called heads: one above the words, one below. Click a word to see its arrows, or a percentage to see how it was worked out.</p>
     </Page>
   )
 }

@@ -1,4 +1,4 @@
-import { AttentionArcs } from '../components/AttentionArcs'
+import { ArcRow } from '../components/ArcRow'
 import { GuessBars } from '../components/GuessBars'
 import { wordLabel } from '../components/display'
 import { topOf } from '../components/guesses'
@@ -7,7 +7,7 @@ import { usePrefersReducedMotion } from '../components/usePrefersReducedMotion'
 import { sampleNext } from '../engine'
 import { useViewStore } from '../store/viewStore'
 import { useExperiment } from './experiment'
-import { Page, Panel } from './Page'
+import { Page } from './Page'
 import { useGeneration } from './useGeneration'
 
 /** Guess, pick, repeat: the model writes one word at a time. */
@@ -28,8 +28,13 @@ export function WritePage() {
   return (
     <Page
       id="write"
-      title="Writing is guessing, again and again"
-      lead="To write, the model guesses the next word, one is picked, and it starts over with the longer sentence. ChatGPT works the same way, with a far bigger model."
+      title="Guess, add, repeat"
+      lead="To write, the model picks one of its guesses, adds it to the sentence and starts over. The arrows show what the newest word looks back at."
+      sentence={
+        <ArcRow trace={trace} heads={[0]} reader={last} off={knockouts}>
+          {!g.full && <span className={picked ? 'blank filled' : 'blank'}>{picked ? wordLabel(picked) : '?'}</span>}
+        </ArcRow>
+      }
       tryThis={[
         { label: 'Always pick the top guess', run: () => setSampling({ temperature: 0 }) },
         { label: 'Take more risks', run: () => setSampling({ temperature: 2 }) },
@@ -51,37 +56,39 @@ export function WritePage() {
         { term: 'Context window', meaning: `How much text the model can read at once. Here it is ${maxTokens} words, counting the start marker.` },
       ]}
     >
-      <Panel title={`What comes after “${wordLabel(trace.tokens[last])}”?`} hint="Let the model add one word, or finish the sentence. The slider sets how often it picks something other than its top guess.">
-        <div className="write-controls">
-          <button type="button" className="btn primary" onClick={g.pick} disabled={!g.canPick || g.auto}>
-            Write one word
-          </button>
-          <button type="button" className="btn" onClick={() => g.setAuto(!g.auto)} disabled={g.full}>
-            {g.auto ? 'Stop' : 'Finish the sentence'}
-          </button>
-          <button type="button" className="btn" onClick={g.undo} disabled={!g.picks.length || !!g.pending}>
-            Undo
-          </button>
+      <div className="side">
+        <div className="writer">
+          <div className="row">
+            <button type="button" className="btn primary" onClick={g.pick} disabled={!g.canPick || g.auto} aria-busy>
+              Write one word
+            </button>
+            <button type="button" className="btn" onClick={() => g.setAuto(!g.auto)} disabled={g.full}>
+              {g.auto ? 'Stop' : 'Finish the sentence'}
+            </button>
+            <button type="button" className="btn" onClick={g.undo} disabled={!g.picks.length || !!g.pending}>
+              Undo
+            </button>
+          </div>
           <label className="risk">
             <span>Play it safe</span>
             <input type="range" min={0} max={2} step={0.1} value={t} onChange={(e) => setSampling({ temperature: Number(e.target.value) })} aria-label="Risk" />
             <span>Take risks</span>
           </label>
+          <p className="hint" role="status">
+            {g.full
+              ? `The sentence is full: this model can only read ${maxTokens} words at once.`
+              : picked
+                ? `Picked “${wordLabel(picked)}”.`
+                : t <= 0
+                  ? 'It will always take its top guess.'
+                  : 'It picks by chance, so likelier words win more often. The slider sets how often it picks something else than its top guess.'}
+          </p>
         </div>
-        <GuessBars guesses={guesses} highlight={picked ?? undefined} />
-        <p className="takeaway inline" role="status">
-          {g.full
-            ? `The sentence is full: this model can only read ${maxTokens} words at once.`
-            : picked
-              ? `Picked “${wordLabel(picked)}”.`
-              : t <= 0
-                ? 'It will always take its top guess.'
-                : 'It picks by chance, so likelier words win more often.'}
-        </p>
-      </Panel>
-      <Panel title={`What “${wordLabel(trace.tokens[last])}” is looking at`} hint="Attention in block 1, redrawn after every word.">
-        <AttentionArcs trace={trace} scope="block.0.attn" selected={last} off={knockouts} />
-      </Panel>
+        <section className="card">
+          <h2>What comes after “{wordLabel(trace.tokens[last])}”</h2>
+          <GuessBars guesses={guesses} highlight={picked ?? undefined} />
+        </section>
+      </div>
     </Page>
   )
 }

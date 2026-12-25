@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { forward, tokenize, type ModelWeights } from '../engine'
 import { JourneyPage } from '../journey/JourneyPage'
 import { stepOf } from '../journey/steps'
+import { LandingPage } from '../landing/LandingPage'
 import { AttentionPage } from '../pages/AttentionPage'
 import { ExperimentContext, type Experiment } from '../pages/experiment'
 import { NeuronsPage } from '../pages/NeuronsPage'
@@ -12,12 +13,10 @@ import { movedTo, resolve, type Resolved } from '../pages/routes'
 import { WordsPage } from '../pages/WordsPage'
 import { WritePage } from '../pages/WritePage'
 import { useModelStore } from '../store/modelStore'
-import { useProgress } from '../store/progress'
 import { openSharedExperiment, useShareUrl } from '../store/useShareUrl'
 import { useSentenceText, useViewStore } from '../store/viewStore'
-import { Camera } from '../zoom/Camera'
-import { TopBar } from './TopBar'
-import './app.css'
+import { Brand } from './Brand'
+import { useGoTo } from './useGoTo'
 
 function CurrentPage({ at: { page, block } }: { at: Resolved }) {
   switch (page.id) {
@@ -36,23 +35,20 @@ function CurrentPage({ at: { page, block } }: { at: Resolved }) {
   }
 }
 
-/** Loads the model, then shows the journey or one of the pages it opens. */
+/** Loads the model, then shows the introduction, the journey or one of the open pages. */
 export function Shell() {
   const { status, weights, error, load } = useModelStore()
-  const unlocked = useProgress((s) => s.unlocked)
   const { pathname, search } = useLocation()
 
   useEffect(() => {
     void load(openSharedExperiment)
   }, [load])
 
-  if (status === 'error') return <p className="page-body">Could not load the model: {error}</p>
-  if (!weights) return <p className="page-body">Loading the model…</p>
+  if (status === 'error') return <p className="loading glow">Could not load the model: {error}</p>
+  if (!weights) return <p className="loading glow">Loading the model…</p>
 
-  if (pathname === '/') {
-    // The bare site is the journey until it's finished. Older shared links ("/?text=…") meant the overview.
-    return <Navigate to={{ pathname: search || unlocked ? '/overview' : '/journey', search }} replace />
-  }
+  // Older shared links ("/?text=…") meant the overview.
+  if (pathname === '/') return search ? <Navigate to={{ pathname: '/overview', search }} replace /> : <LandingPage weights={weights} />
   const step = stepOf(pathname)
   if (step !== null) return <JourneyPage weights={weights} index={step} />
   const at = resolve(pathname, weights.config.n_layer)
@@ -66,7 +62,6 @@ function Explore({ weights, at }: { weights: ModelWeights; at: Resolved | null }
   const sentences = useModelStore((s) => s.sentences)
   const knockouts = useViewStore((s) => s.knockouts)
   const text = useSentenceText()
-  const header = useRef<HTMLElement>(null)
   useShareUrl(true)
 
   const experiment = useMemo<Experiment>(() => {
@@ -83,20 +78,27 @@ function Explore({ weights, at }: { weights: ModelWeights; at: Resolved | null }
 
   return (
     <ExperimentContext.Provider value={experiment}>
-      <header className="app-header" ref={header}>
-        <TopBar current={at?.page.id ?? null} />
-      </header>
-      <main>
-        {at ? (
-          // The overview is the map the other pages sit in, so for the camera it is the root. Switching blocks
-          // stays on the same page, so the camera only flies between pages.
-          <Camera viewKey={at.page.id === 'overview' ? '/' : at.page.path} header={header}>
-            <CurrentPage at={at} />
-          </Camera>
-        ) : (
-          <p className="page-body">There’s no page here. Pick one from the menu above.</p>
-        )}
-      </main>
+      {at ? <CurrentPage at={at} /> : <NotFound />}
     </ExperimentContext.Provider>
+  )
+}
+
+function NotFound() {
+  const goTo = useGoTo()
+  return (
+    <div className="site glow">
+      <header className="bar">
+        <Brand />
+      </header>
+      <main className="page lost">
+        <div className="head">
+          <h1>There’s no page here</h1>
+          <p className="lead">The link may be old or mistyped.</p>
+        </div>
+        <button type="button" className="btn primary" onClick={() => goTo('/')}>
+          Go to the start
+        </button>
+      </main>
+    </div>
   )
 }
